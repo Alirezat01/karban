@@ -28,7 +28,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # package.json → engines: node 24.x — با ۲۲ می‌ساخت اما هشدار EBADENGINE می‌داد
+          node-version: 24
           cache: npm
 
       - name: نصب وابستگی‌ها (وب)
@@ -47,7 +48,8 @@ jobs:
         run: node scripts/verify-dist.mjs
 
       - name: نصب وابستگی‌ها (اپ موبایل)
-        run: npm ci --no-audit --no-fund
+        # پکیج‌های موبایل تداخل peer دارند — طبق README با --legacy-peer-deps
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
         working-directory: mobile-app
 
       - name: بررسی تایپ (اپ موبایل)
