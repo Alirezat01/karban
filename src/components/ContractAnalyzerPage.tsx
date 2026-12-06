@@ -4,7 +4,7 @@
    → display clause-by-clause risk with color highlighting.
    ──────────────────────────────────────────────────────────── */
 import { useEffect, useState } from 'react';
-import { AlertCircle, AlertTriangle, Crown, FileSearch, Loader2, Scale, ShieldAlert, ShieldCheck, Sparkles, UploadCloud, Zap } from 'lucide-react';
+import { AlertTriangle, Crown, FileSearch, Loader2, ShieldAlert, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import KarbanLoader from '@/components/KarbanLoader';
@@ -43,7 +43,7 @@ async function extractText(file: File): Promise<string> {
   const name = file.name.toLowerCase();
   if (name.endsWith('.txt')) return await file.text();
   if (name.endsWith('.pdf')) {
-    const pdfjs = await import('pdfjs-dist' as any);
+    const pdfjs = await import('pdfjs-dist');
     pdfjs.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs`;
     const buf = await file.arrayBuffer();
     const pdf = await pdfjs.getDocument({ data: buf }).promise;
@@ -51,12 +51,12 @@ async function extractText(file: File): Promise<string> {
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);
       const content = await page.getTextContent();
-      out += content.items.map((it: any) => it.str).join(' ') + '\n\n';
+      out += content.items.map((it) => ('str' in it ? it.str : '')).join(' ') + '\n\n';
     }
     return out;
   }
   if (name.endsWith('.docx')) {
-    const JSZip = (await import('jszip' as any)).default;
+    const JSZip = (await import('jszip')).default;
     const zip = await JSZip.loadAsync(await file.arrayBuffer());
     const xml = await zip.file('word/document.xml')?.async('string');
     if (!xml) return '';

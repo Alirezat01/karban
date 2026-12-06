@@ -16,7 +16,7 @@ type Props = {
 export default function ClauseComments({ contractId, clauses, onClose }: Props) {
   const { userId } = useAuth();
   const [comments, setComments] = useState<ClauseComment[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [activeClause, setActiveClause] = useState<number | null>(null);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);

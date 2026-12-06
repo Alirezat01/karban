@@ -28,7 +28,7 @@ type Contract = {
   title: string;
   type: string;
   industry: string;
-  content: any;
+  content: string | Record<string, unknown>;
 };
 
 export default function ContractSignPage({ token }: { token: string }) {

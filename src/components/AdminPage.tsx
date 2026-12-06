@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft, Bell, Calculator, FileSignature, FileText, Layers, LayoutDashboard, LifeBuoy, LogOut,
-  Mail, MessagesSquare, Newspaper, Phone, Plus, Save, Search, Send, ShieldCheck, ShoppingCart, SlidersHorizontal,
+  Mail, MessagesSquare, Newspaper, Phone, Plus, Save, Send, ShieldCheck, ShoppingCart, SlidersHorizontal,
   Star, Trash2, Users, Wrench, KeyRound, CreditCard, Smartphone,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -1740,8 +1740,8 @@ function UsersTab() {
       const { data, error: rpcError } = await supabase.rpc('admin_list_users');
       if (rpcError) throw rpcError;
       setUsers((data || []) as UserRow[]);
-    } catch (err: any) {
-      setError(err.message || 'خطا در بارگذاری کاربران');
+    } catch (err) {
+      setError((err as Error).message || 'خطا در بارگذاری کاربران');
       // fallback: از profiles استفاده کن
       try {
         const { data } = await supabase
@@ -1749,7 +1749,7 @@ function UsersTab() {
           .select('id, role, phone, created_at')
           .order('created_at', { ascending: false });
         setUsers(
-          (data || []).map((p: any) => ({
+          (data || []).map((p: { id: string; phone: string | null; role: string | null; created_at: string | null }) => ({
             user_id: p.id,
             email: '—',
             phone: p.phone || null,
@@ -1761,7 +1761,7 @@ function UsersTab() {
             last_seen: null,
           })) as UserRow[],
         );
-      } catch (e) {
+      } catch {
         setError('دسترسی غیرمجاز یا خطای شبکه');
       }
     }
@@ -1802,11 +1802,11 @@ function UsersTab() {
     try {
       const { data, error: rpcError } = await supabase.rpc('admin_delete_user', { p_user_id: userId });
       if (rpcError) throw rpcError;
-      const result = data as any;
+      const result = data as { email?: string | null; deleted_businesses?: number } | null;
       setStatus(`✅ کاربر با ایمیل ${result?.email || ''} حذف شد (${result?.deleted_businesses || 0} کسب‌وکار پاک شد)`);
       load();
-    } catch (err: any) {
-      setStatus('❌ خطا در حذف: ' + (err.message || 'نامشخص'));
+    } catch (err) {
+      setStatus('❌ خطا در حذف: ' + ((err as Error).message || 'نامشخص'));
     }
   };
 
@@ -1931,7 +1931,7 @@ function UsersTab() {
         </label>
         <label className="settings-field">
           فیلتر نقش
-          <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as any)}>
+          <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as typeof roleFilter)}>
             <option value="all">همه</option>
             <option value="admin">فقط ادمین‌ها</option>
             <option value="user">فقط کاربران عادی</option>

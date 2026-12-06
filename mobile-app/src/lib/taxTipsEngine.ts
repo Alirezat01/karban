@@ -88,7 +88,7 @@ const WEEKDAYS_FA = [
 
 function isJalaliLeapYear(jy: number): boolean {
   const breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
-  let bl = breaks.length;
+  const bl = breaks.length;
   let jp = breaks[0];
   let jump = 0;
   let leap = 0;
@@ -117,7 +117,7 @@ function getDaysInShamsiMonth(year: number, month: number): number {
 function gregorianToJalali(gy: number, gm: number, gd: number): { year: number; month: number; day: number } {
   const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
   let jy = gy <= 1600 ? 0 : 979;
-  let gYear = gy <= 1600 ? gy - 621 : gy - 1600;
+  const gYear = gy <= 1600 ? gy - 621 : gy - 1600;
   const gy2 = gm > 2 ? gYear + 1 : gYear;
   let days =
     365 * gYear +

@@ -13,7 +13,6 @@ import FaNumberInput from '@/components/FaNumberInput';
 import StepIndicator from '@/components/StepIndicator';
 
 type Mode = 'diagnostic' | 'annual';
-type Step = 'income' | 'deductions' | 'result';
 
 const STEPS_DIAG = ['درآمد', 'کسورات', 'نتیجه'];
 const STEPS_ANNUAL = ['درآمد سالانه', 'هزینه‌ها و کسورات', 'محاسبه مالیات'];

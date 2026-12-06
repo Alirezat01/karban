@@ -8,15 +8,11 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   ShieldAlert,
-  Sparkles,
-  Info,
-  SlidersHorizontal,
 } from 'lucide-react';
 import {
   OfficialInvoice,
   SayadiCheck,
   formatToman,
-  formatRial,
   formatFaNum,
   toFaDigits,
 } from '../lib/karbanData';
@@ -40,8 +36,6 @@ interface ProjectionDay {
 
 export const CashflowForecaster: React.FC<CashflowForecasterProps> = ({
   currentLiquidityRial,
-  invoices,
-  checks,
 }) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);

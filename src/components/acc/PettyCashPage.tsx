@@ -40,7 +40,7 @@ export default function PettyCashPage({ business }: { business: AccBusiness }) {
       setLoading(false);
     }
   }
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [business.id]);
+  useEffect(() => { load();   }, [business.id]);
 
   function openForm(p?: AccPetty) {
     setEditing(p || null);

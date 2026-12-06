@@ -116,7 +116,7 @@ export function printTablePdf(
 </header>
 ${metaHtml}
 ${blocksHtml}
-<script>window.onload = function () { setTimeout(function () { window.print(); }, 350); };<\/script>
+<script>window.onload = function () { setTimeout(function () { window.print(); }, 350); };</script>
 </body></html>`);
   w.document.close();
 }

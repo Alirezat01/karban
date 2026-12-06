@@ -3,11 +3,11 @@
 import React, { useEffect, useState } from 'react';
 import { CalendarCheck, DoorOpen, Lock, Plus, Trash2 } from 'lucide-react';
 import type { AccBusiness } from '@/lib/acc/types';
-import { listFiscalYears, closeFiscalYearV2, openNextYear, saveOpeningEntry, trialBalanceMulti, AccFiscalYear } from '@/lib/acc/api7';
+import { listFiscalYears, closeFiscalYearV2, openNextYear, saveOpeningEntry, AccFiscalYear } from '@/lib/acc/api7';
 import { trialBalance } from '@/lib/acc/api';
 import { formatMoney } from '@/lib/acc/money';
 import { todayJalali } from '@/lib/acc/jalali';
-import { Field, Modal, MoneyInput, confirmAction, toast, EmptyState, Badge } from './ui';
+import { Field, Modal, MoneyInput, confirmAction, toast, Badge } from './ui';
 
 interface OpeningRow { account_code: string; account_title: string; debit: number; credit: number }
 
@@ -30,7 +30,7 @@ export default function FiscalYearPage({ business }: { business: AccBusiness }) 
       setLoading(false);
     }
   }
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [business.id]);
+  useEffect(() => { load();   }, [business.id]);
 
   async function doClose(jyear: number) {
     if (!(await confirmAction(`سال مالی ${jyear} بسته شود؟ همه دوره‌های ماهانه آن قفل می‌شوند و حساب‌های درآمد/هزینه به سود (زیان) انباشته منتقل می‌شود.`))) return;

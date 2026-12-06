@@ -48,7 +48,7 @@ export function formatAllNumbersInText(text: string): string {
 
   // Step 3: Add 3-digit separators to standalone unformatted Persian numbers (4+ digits)
   // that are NOT preceded or followed by '/', '-', ':', or '٬'
-  out = out.replace(/(?<![\/\-:٬۰-۹])([۰-۹]{4,})(?![\/\-:٬۰-۹])/g, (match) => {
+  out = out.replace(/(?<![/\-:٬۰-۹])([۰-۹]{4,})(?![/\-:٬۰-۹])/g, (match) => {
     const en = toEnDigits(match);
     // Preserve leading-zero codes (like 10-digit national/postal codes starting with 0) or 16-digit raw IDs
     if (en.startsWith('0') || en.length === 10 || en.length === 16) {

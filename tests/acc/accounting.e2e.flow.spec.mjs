@@ -12,16 +12,21 @@ export async function run(ctx) {
   const E2E = `E2E-${RID}`;
 
   /* ── موجودیت‌های پایه ── */
-  const { data: customer } = await B.sb.from('acc_partners').insert({ business_id: bizB, kind: 'customer', person_type: 'legal', name: `شرکت مشتری ${E2E}` }).select('id').single();
-  const { data: supplier } = await B.sb.from('acc_partners').insert({ business_id: bizB, kind: 'supplier', person_type: 'legal', name: `تامین‌کننده ${E2E}` }).select('id').single();
-  const { data: bank } = await B.sb.from('acc_accounts').insert({ business_id: bizB, name: `بانک ${E2E}`, kind: 'bank', initial_balance: 0, active: true }).select('id').single();
-  const { data: cash } = await B.sb.from('acc_accounts').insert({ business_id: bizB, name: `صندوق ${E2E}`, kind: 'cash', initial_balance: 0, active: true }).select('id').single();
-  const { data: service } = await B.sb.from('acc_items').insert({
+  const { data: customer, error: custErr } = await B.sb.from('acc_partners').insert({ business_id: bizB, kind: 'customer', person_type: 'legal', name: `شرکت مشتری ${E2E}` }).select('id').single();
+  const { data: supplier, error: suppErr } = await B.sb.from('acc_partners').insert({ business_id: bizB, kind: 'supplier', person_type: 'legal', name: `تامین‌کننده ${E2E}` }).select('id').single();
+  const { data: bank, error: bankErr } = await B.sb.from('acc_accounts').insert({ business_id: bizB, name: `بانک ${E2E}`, kind: 'bank', initial_balance: 0, active: true }).select('id').single();
+  const { data: cash, error: cashErr } = await B.sb.from('acc_accounts').insert({ business_id: bizB, name: `صندوق ${E2E}`, kind: 'cash', initial_balance: 0, active: true }).select('id').single();
+  const { data: service, error: srvErr } = await B.sb.from('acc_items').insert({
     business_id: bizB, name: `خدمت مشاوره ${E2E}`, unit: 'ساعت', kind: 'service',
     sale_price: 10000000, purchase_price: 0, vat_rate: 10, vat_exempt: false, track_stock: false, active: true,
   }).select('id').single();
-  const { data: cat } = await B.sb.from('acc_expense_categories').insert({ business_id: bizB, title: `اجاره ${E2E}`, code: '5203', position: 99 }).select('id, title').single();
-  record('E2E-0', 'ایجاد کسب‌وکار، مشتری، تامین‌کننده، بانک، صندوق، خدمت، دستهٔ هزینه', customer && supplier && bank && cash && service && cat ? 'PASS' : 'FAIL');
+  const { data: cat, error: catErr } = await B.sb.from('acc_expense_categories').insert({ business_id: bizB, title: `اجاره ${E2E}`, code: '5203', position: 99 }).select('id, title').single();
+  const e2eErrs = [['مشتری', custErr], ['تامین‌کننده', suppErr], ['بانک', bankErr], ['صندوق', cashErr], ['خدمت', srvErr], ['دستهٔ هزینه', catErr]].filter(([, e]) => e);
+  record('E2E-0', 'ایجاد کسب‌وکار، مشتری، تامین‌کننده، بانک، صندوق، خدمت، دستهٔ هزینه',
+    customer && supplier && bank && cash && service && cat ? 'PASS' : 'FAIL',
+    customer && supplier && bank && cash && service && cat
+      ? 'همهٔ موجودیت‌های پایه ساخته شدند'
+      : `ساخت ناموفق: ${e2eErrs.map(([n, e]) => `${n} → ${e.message.slice(0, 50)}`).join(' · ') || 'بعضی ردیف‌ها null برگشتند'}`);
 
   /* ── ۱) فروش خدمت ۱۰٬۰۰۰٬۰۰۰×۱۰ + مالیات ۱۰٪ = ۱۱۰٬۰۰۰٬۰۰۰ ── */
   const saleSub = 100000000, saleVat = roundVat(saleSub, 10), saleTotal = saleSub + saleVat;

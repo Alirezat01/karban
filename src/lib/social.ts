@@ -73,9 +73,7 @@ const FALLBACK = {
 export async function fetchSiteStats(): Promise<SiteStat[]> {
   const [
     contractsFromDb,
-    requestsCount,
     articlesCount,
-    leadsCount,
   ] = await Promise.all([
     countTable('contracts', 'is_published=true'),
     countTable('admin_requests'),

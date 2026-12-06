@@ -5,7 +5,7 @@ import { Ban, Trash2, X } from 'lucide-react';
 import { confirmAction, toast } from './ui';
 
 export function VoidDeleteBtns({
-  onVoid, onDelete, voidLabel = 'ابطال', deleteLabel = 'حذف کامل', compact = true, disabled,
+  onVoid, onDelete, voidLabel = 'ابطال', deleteLabel = 'حذف کامل', disabled,
 }: {
   onVoid: (reason: string) => Promise<void> | void;
   onDelete: () => Promise<void> | void;

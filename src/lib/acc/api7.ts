@@ -1668,15 +1668,13 @@ export async function serviceCosting(
     }
   }
   /* درآمد فاکتورهای پروژه‌دار بدون سند — از فاکتور */
-  let invQ = supabase
+  const invQ = supabase
     .from('acc_invoices')
     .select('project_id, subtotal, discount_total, vat_total, voided_at, type, status')
     .eq('business_id', businessId).eq('type', 'sale').in('status', ['issued', 'partial', 'paid']);
   const { data: invs } = await invQ;
-  let invoiceRevenueProject = 0;
   for (const inv of (invs || []) as { project_id: string | null; subtotal: number; discount_total: number; voided_at: string | null }[]) {
     if (inv.voided_at || !inv.project_id) continue;
-    invoiceRevenueProject += num(inv.subtotal) - num(inv.discount_total);
     revBy.set(inv.project_id, (revBy.get(inv.project_id) || 0) + num(inv.subtotal) - num(inv.discount_total));
   }
 

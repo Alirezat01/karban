@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Copy, FileText, Link2, MessageSquare, Printer, Save, Share2, Wand2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Copy, FileText, MessageSquare, Printer, Save, Share2, Wand2 } from 'lucide-react';
 import { CONTRACT_TYPES, INDUSTRIES, legalNotes } from '@/data/config';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';

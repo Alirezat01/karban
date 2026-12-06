@@ -3,13 +3,13 @@
    اجرا:  npm run test:acc        یا        node tests/acc/run.mjs
    خروجی: جدول نتایج + tests/acc/out/results.json
    ═══════════════════════════════════════════════════════════════════ */
-import { makeUser, makeBusiness, client, record, saveResults, summarize, RESULTS, RID, cleanup } from './_harness.mjs';
+import { makeUser, makeBusiness, client, record, saveResults, summarize, RESULTS, RID, cleanup, ensureTrialLicence } from './_harness.mjs';
 
 const TODAY = new Date().toISOString().slice(0, 10);
 
 console.log('══════════════════════════════════════════════════════');
 console.log('  تست زندهٔ هستهٔ حسابداری کاربان');
-console.log('  دیتابیس: rocjeanizzhfvhnuhnms.supabase.co (واقعی)');
+console.log('  دیتابیس: پروژهٔ Supabase تولیدی (SUPABASE_URL)');
 console.log(`  شناسهٔ اجرا: ${RID} — تاریخ: ${TODAY}`);
 console.log('══════════════════════════════════════════════════════\n');
 
@@ -49,6 +49,18 @@ try {
   saveResults('results.json');
   summarize();
   process.exit(1);
+}
+
+/* ── تمدید لایسنس آزمایشی کسب‌وکارهای استفادهٔ مجدد (پیش‌نیاز پایداری اجرا) ──
+   بدون این مرحله، لایسنس ۱۴ روزهٔ اجرای قبلی منقضی می‌شود و پالیسی‌های RLS و
+   acc_perm_ok تقریباً همهٔ سناریوها را می‌بندند (الگوی «۱۴ روز سبز، بعد قرمز»). */
+{
+  const rA = await ensureTrialLicence(ctx.A, ctx.bizA);
+  const rB = await ensureTrialLicence(ctx.B, ctx.bizB);
+  const okL = rA.ok && rB.ok;
+  const svcSet = !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+  record('LICENCE', 'اعتبار لایسنس آزمایشی دو کسب‌وکار تست', okL ? 'PASS' : (svcSet ? 'FAIL' : 'SKIP'),
+    `A: ${rA.detail} · B: ${rB.detail}${svcSet ? '' : ' — SUPABASE_SERVICE_ROLE_KEY را به رازهای مخزن اضافه کنید'}`);
 }
 
 /* ── تشخیص امکانات: آیا مایگریشن سخت‌سازی اجرا شده؟ ── */

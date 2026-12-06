@@ -40,7 +40,7 @@ export default function AttachButton({
       setLoading(false);
     }
   }
-  useEffect(() => { if (open) load(); /* eslint-disable-next-line */ }, [open]);
+  useEffect(() => { if (open) load();   }, [open]);
 
   async function pick(f: File | null) {
     if (!f) return;

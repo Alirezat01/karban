@@ -10,7 +10,6 @@ import type { AccBusiness } from '@/lib/acc/types';
 import type { ParsedInvoice } from '@/lib/acc/api9';
 import { parseInvoiceFile, downloadTemplateDocx, downloadTemplateXlsx } from '@/lib/acc/api9';
 import { listPartners, savePartner, saveInvoice, type InvoicePayload, type DraftItem } from '@/lib/acc/api';
-import { formatMoney } from '@/lib/acc/money';
 import { toFaDigits } from '@/lib/acc/jalali';
 import { confirmAction } from './ui';
 

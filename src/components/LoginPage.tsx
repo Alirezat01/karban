@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, LogOut, Phone, ShieldCheck, Timer } from 'lucide-react';
+import { ArrowLeft, LogOut, Phone, ShieldCheck, Timer } from 'lucide-react';
 import { useAuth, signInWithGoogle, signOutUser, sanitizeNext } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { isIranianMobile } from '@/lib/validation';
@@ -188,8 +188,9 @@ export default function LoginPage() {
       errB(`VERIFY DONE result=fail reason=getSession_no_token session_present=${!!checkSession.session} elapsed=${elapsed()}`);
       setMobileErr('کد تأیید شد اما نشست در مرورگر ذخیره نشد. لطفاً دوباره تلاش کنید.');
       setMobileStatus('error');
-    } catch (e: any) {
-      errB(`VERIFY DONE result=exception name=${e?.name} message=${e?.message} elapsed=${elapsed()}`);
+    } catch (e) {
+      const ne = e instanceof Error ? e : new Error(String(e));
+      errB(`VERIFY DONE result=exception name=${ne.name} message=${ne.message} elapsed=${elapsed()}`);
       setMobileErr('خطای شبکه؛ دوباره تلاش کنید');
       setMobileStatus('error');
     }

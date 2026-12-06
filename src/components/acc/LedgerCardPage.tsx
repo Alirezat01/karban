@@ -66,7 +66,7 @@ export default function LedgerCardPage({ business }: { business: AccBusiness }) 
       setLoading(false);
     }
   }
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [business.id]);
+  useEffect(() => { load();   }, [business.id]);
 
   async function runCard() {
     if (!code) { toast('یک سرفصل انتخاب کنید', 'error'); return; }

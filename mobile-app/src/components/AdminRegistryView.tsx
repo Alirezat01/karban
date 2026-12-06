@@ -49,7 +49,7 @@ import {
   UserProfile,
   AccessStatus,
 } from '../lib/firebase';
-import { PlanType, formatRial, formatToman, formatFaNum, toFaDigits } from '../lib/karbanData';
+import { PlanType, formatToman, formatFaNum, toFaDigits } from '../lib/karbanData';
 
 interface AdminRegistryViewProps {
   onBackToApp: () => void;

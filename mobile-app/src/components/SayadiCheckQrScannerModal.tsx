@@ -3,20 +3,16 @@ import jsQR from 'jsqr';
 import {
   QrCode,
   X,
-  Camera,
   Flashlight,
   SwitchCamera,
   AlertCircle,
   CheckCircle2,
   Upload,
   Sparkles,
-  ShieldCheck,
-  FileText,
   Building2,
   Calendar,
   CreditCard,
   Layers,
-  ArrowRight,
   RefreshCw,
 } from 'lucide-react';
 import {
@@ -51,7 +47,7 @@ export const SayadiCheckQrScannerModal: React.FC<SayadiCheckQrScannerModalProps>
   const animFrameRef = useRef<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [cameraActive, setCameraActive] = useState(false);
+  const [, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
   const [torchOn, setTorchOn] = useState(false);

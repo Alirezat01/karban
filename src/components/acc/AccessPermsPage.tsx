@@ -10,7 +10,7 @@ const GROUPS = [...new Set(PERM_KEYS.map((p) => p.group))];
 
 export default function AccessPermsPage({ business, role }: { business: AccBusiness; role: string }) {
   const [rows, setRows] = useState<AccessRow[]>([]);
-  const [permsOfRole, setPermsOfRole] = useState<Record<string, boolean>>({});
+  const [, setPermsOfRole] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<AccessRow | null>(null);
   const [draft, setDraft] = useState<Record<string, boolean>>({});
@@ -26,7 +26,7 @@ export default function AccessPermsPage({ business, role }: { business: AccBusin
       setLoading(false);
     }
   }
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [business.id]);
+  useEffect(() => { load();   }, [business.id]);
 
   function openEdit(r: AccessRow) {
     if (role !== 'owner') { toast('فقط مالک کسب‌وکار می‌تواند دسترسی‌ها را تغییر دهد', 'error'); return; }
@@ -50,7 +50,6 @@ export default function AccessPermsPage({ business, role }: { business: AccBusin
   }
 
   const activeCount = (r: AccessRow) => Object.values(r.perms || {}).filter(Boolean).length;
-  const has = (key: string) => role === 'owner' || !!permsOfRole[key];
 
   return (
     <div>

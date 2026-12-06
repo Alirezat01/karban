@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, MoreVertical, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 
 interface MobileBottomSheetProps {
   isOpen: boolean;

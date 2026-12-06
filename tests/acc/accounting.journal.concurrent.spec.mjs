@@ -32,14 +32,22 @@ export async function run(ctx) {
   record('JCC-2', 'تعداد اسناد موفق در ۲۰ درخواست هم‌زمان', ok.length === 20 ? 'PASS' : 'FAIL',
     `${ok.length}/20 موفق${errs.length ? ' — خطاها: ' + errs.map(e => e.error.message.slice(0, 50)).join(' | ') : ''}`,
     errs.length ? { sampleError: errs[0].error.message } : null);
+  /* اگر هیچ سندی ثبت نشد، بررسی یکتایی نمونهٔ خالی معنا ندارد — SKIP نه PASS بی‌پایه */
+  if (ok.length === 0) {
+    record('JCC-3', 'یکتایی شناسه‌های برگشتی', 'SKIP', 'نمونهٔ خالی — پیش‌نیاز (درج موفق) تأمین نشده');
+    record('JCC-4', 'یکتایی شمارهٔ سند (entry_no) بعد از ۲۰ درج هم‌زمان', 'SKIP', 'نمونهٔ خالی — پیش‌نیاز تأمین نشده');
+    record('JCC-5', 'همهٔ اسناد هم‌زمان دارای ردیف و تراز', 'SKIP', 'نمونهٔ خالی — پیش‌نیاز تأمین نشده');
+    return;
+  }
   record('JCC-3', 'یکتایی شناسه‌های برگشتی', uniqueIds.size === ok.length ? 'PASS' : 'FAIL', `${uniqueIds.size} یکتا از ${ok.length}`);
 
   /* شماره‌های سند یکتا */
   const { data: js } = await A.sb.from('acc_journal').select('id, entry_no').eq('business_id', bizA).in('id', ids);
   const nos = (js || []).map(j => Number(j.entry_no));
   const uniqueNos = new Set(nos);
-  record('JCC-4', 'یکتایی شمارهٔ سند (entry_no) بعد از ۲۰ درج هم‌زمان', uniqueNos.size === nos.length ? 'PASS' : 'FAIL',
-    `${uniqueNos.size} شمارهٔ یکتا از ${nos.length}`);
+  record('JCC-4', 'یکتایی شمارهٔ سند (entry_no) بعد از ۲۰ درج هم‌زمان',
+    nos.length === ids.length && uniqueNos.size === nos.length ? 'PASS' : 'FAIL',
+    `${uniqueNos.size} شمارهٔ یکتا از ${nos.length} (باید ${ids.length} باشد)`);
 
   /* همه تراز و دارای ردیف */
   let balanced = 0, withLines = 0;

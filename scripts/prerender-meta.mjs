@@ -260,6 +260,9 @@ const CALCULATORS = [
   { path: '/ابزارهای-هوش-مصنوعی/بیمه-تامین-اجتماعی', key: 'بیمه-تامین-اجتماعی' },
   { path: '/ابزارهای-هوش-مصنوعی/مرخصی', key: 'مرخصی' },
   { path: '/ابزارهای-هوش-مصنوعی/مزایای-پایان-همکاری', key: 'مزایای-پایان-همکاری' },
+  /* ثبت-شرکت در sitemap (src/data/route-meta.json) هست ولی اینجا جا افتاده بود و
+     verify-dist شکست می‌خورد: «در prerender نیست» */
+  { path: '/ابزارهای-هوش-مصنوعی/ثبت-شرکت', key: 'ثبت-شرکت' },
 ].map((c) => ({ ...c, title: META_TOOLS[c.key].title, description: META_TOOLS[c.key].description }));
 const EXTRA_TOOLS = [
   { path: '/ابزارهای-هوش-مصنوعی/تست-سلامت', key: 'تست-سلامت' },

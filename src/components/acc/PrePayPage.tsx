@@ -34,7 +34,7 @@ export default function PrePayPage({ business }: { business: AccBusiness }) {
       setLoading(false);
     }
   }
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [business.id]);
+  useEffect(() => { load();   }, [business.id]);
 
   async function openAlloc(p: AccPrepayment) {
     if (p.kind === 'advance_received') {

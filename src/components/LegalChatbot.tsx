@@ -36,7 +36,7 @@ export default function LegalChatbot() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [usage, setUsage] = useState<Usage | null>(null);
-  const [showLimitModal, setShowLimitModal] = useState(false);
+  const [, setShowLimitModal] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

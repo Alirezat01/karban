@@ -8,13 +8,11 @@ import {
   ScanFace,
   ShieldCheck,
   Lock,
-  Unlock,
   KeyRound,
   Delete,
   CheckCircle2,
   AlertTriangle,
   Smartphone,
-  Settings2,
   X,
 } from 'lucide-react';
 import { toFaDigits, toEnDigits } from './ui/PersianInputs';

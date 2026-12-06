@@ -43,7 +43,7 @@ export default function BankReconPage({ business }: { business: AccBusiness }) {
     }
   }
   useEffect(() => { listAccounts(business.id).then((a) => { setAccounts(a); if (a.length && !accountId) setAccountId(a[0].id); }); /* eslint-disable-next-line */ }, [business.id]);
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [business.id, accountId, statementOpening]);
+  useEffect(() => { load();   }, [business.id, accountId, statementOpening]);
 
   async function doImport() {
     try {

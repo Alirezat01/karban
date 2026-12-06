@@ -28,7 +28,7 @@ export default function CostCentersPage({ business }: { business: AccBusiness })
       setLoading(false);
     }
   }
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [business.id]);
+  useEffect(() => { load();   }, [business.id]);
 
   const active = useMemo(() => rows.filter((r) => r.active !== false), [rows]);
 
@@ -72,7 +72,7 @@ export default function CostCentersPage({ business }: { business: AccBusiness })
       setReportLoading(false);
     }
   }
-  useEffect(() => { if (tab !== 'master') loadReports(); /* eslint-disable-next-line */ }, [tab, business.id]);
+  useEffect(() => { if (tab !== 'master') loadReports();   }, [tab, business.id]);
 
   const reportTable = (title: string, data: CostCenterReportRow[]) => (
     <div style={{ display: 'grid', gap: '.7rem' }}>

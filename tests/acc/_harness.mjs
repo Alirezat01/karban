@@ -1,13 +1,15 @@
 /* ═══════════════════════════════════════════════════════════════════
    کاربان — بستر تست زندهٔ حسابداری (Runtime Test Harness)
    اجرا با کلید anon + کاربران آزمایشی واقعی (دقیقاً مسیر اپ واقعی)
+   نشانی و کلید عمومی پروژه از متغیر محیطی خوانده می‌شود؛ مقدار ثابت فقط
+   جایگزین محلی است (کلید anon با پالیسی‌های RLS محدود شده و عمومی است).
    ═══════════════════════════════════════════════════════════════════ */
 import { createClient } from '@supabase/supabase-js';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 
-export const SUPABASE_URL = 'https://rocjeanizzhfvhnuhnms.supabase.co';
-export const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g';
+export const SUPABASE_URL = process.env.SUPABASE_URL || 'https://rocjeanizzhfvhnuhnms.supabase.co';
+export const ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g';
 
 export const RID = randomBytes(3).toString('hex');
 const PW = 'Kb!' + randomBytes(8).toString('hex');
@@ -22,27 +24,16 @@ export function authed(session) {
   });
 }
 
-/* کاربران حسابرسی قدیمی (بدون نیاز به ایمیل تازه) — رمز از الگوی audit-core.js */
-const AUDIT_STAMPS = ['mu86iqkm', 'mu85h42j', 'mu83n1ec', 'mu6uggvk', 'mu6svgi1', 'mu6quvyg', 'mu6ppvmg'];
-let stampCursor = 0;
-
 export async function makeUser(tag) {
   /* مسیر ۰: کاربران از پیش‌ساخته با متغیر محیطی — برای اجراهای مکرر بدون سهمیهٔ ایمیل
-     ACC_TEST_USER_1 / ACC_TEST_PASS_1 و ACC_TEST_USER_2 / ACC_TEST_PASS_2 */
+     ACC_TEST_USER_1 / ACC_TEST_PASS_1 و ACC_TEST_USER_2 / ACC_TEST_PASS_2
+     (قبلاً یک فهرست ثابت از حساب‌های حسابرسی قدیمی با رمز قابل حدس هم اینجا بود که حذف شد) */
   const envUser = process.env[`ACC_TEST_USER_${tag === 'a' ? 1 : 2}`];
   const envPass = process.env[`ACC_TEST_PASS_${tag === 'a' ? 1 : 2}`];
   if (envUser && envPass) {
     const { data, error } = await client().auth.signInWithPassword({ email: envUser, password: envPass });
     if (!error && data?.session) return { email: envUser, password: envPass, session: data.session, sb: authed(data.session), userId: data.user.id };
-    console.error(`  ╰─ ورود ${envUser} (env) ناموفق: ${error?.message?.slice(0, 60)}`);
-  }
-  while (stampCursor < AUDIT_STAMPS.length) {
-    const stamp = AUDIT_STAMPS[stampCursor++];
-    const email = `karban.audit.${stamp}@gmail.com`;
-    const password = `Kb!Audit${stamp}Xq`;
-    const { data, error } = await client().auth.signInWithPassword({ email, password });
-    if (!error && data?.session) return { email, password, session: data.session, sb: authed(data.session), userId: data.user.id };
-    console.error(`  ╰─ ورود ${email} ناموفق: ${error?.message?.slice(0, 60)}`);
+    console.error(`  ╰─ ورود کاربر آزمایشی ${tag} (env) ناموفق: ${error?.message?.slice(0, 60)}`);
   }
   const email = `acc-test-${tag}-${RID}@karbanqa.site`;
   let { data, error } = await client().auth.signUp({ email, password: PW });
@@ -60,6 +51,32 @@ export async function makeBusiness(user, name) {
   });
   if (error) throw new Error('acc_start_trial ناموفق: ' + error.message);
   return bizId;
+}
+
+/* کلاینت سرویس — فقط برای نگهداشت زیرساخت تست (تمدید لایسنس)، نه برای خودِ سناریوها.
+   سناریوها همچنان کامل از مسیر کاربر واقعی (anon + سشن) می‌گذرند. */
+export function serviceClient() {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) return null;
+  return createClient(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+/* تمدید لایسنس آزمایشی کسب‌وکار تست — ریشهٔ الگوی «۱۴ روز سبز، بعد قرمز»:
+   کسب‌وکارهای استفادهٔ مجدد در acc_access منقضی می‌شوند و آن‌وقت پالیسی‌های RLS و
+   acc_perm_ok همهٔ مسیرهای نوشتن را می‌بندند و تقریباً همهٔ سناریوها شکست می‌خورند.
+   این تابع با کلید سرویس ردیف acc_access مالک را تمدید می‌کند؛ خودش هیچ داده‌ای
+   نمی‌نویسد و در نبود کلید سرویس فقط هشدار می‌دهد. */
+export async function ensureTrialLicence(user, bizId, days = 30) {
+  const svc = serviceClient();
+  if (!svc) return { ok: false, detail: 'SUPABASE_SERVICE_ROLE_KEY تنظیم نیست — تمدید انجام نشد' };
+  const expires = new Date(Date.now() + days * 86400000).toISOString();
+  const { data, error } = await svc.from('acc_access')
+    .update({ status: 'trial', expires_at: expires })
+    .eq('business_id', bizId).eq('user_id', user.userId)
+    .select('id, status, expires_at');
+  if (error) return { ok: false, detail: 'تمدید ناموفق: ' + error.message.slice(0, 80) };
+  if (!data || !data.length) return { ok: false, detail: 'ردیف acc_access این کسب‌وکار/کاربر پیدا نشد' };
+  return { ok: true, detail: `لایسنس تا ${expires.slice(0, 10)} معتبر شد` };
 }
 
 /* ── نتیجه‌ها ── */

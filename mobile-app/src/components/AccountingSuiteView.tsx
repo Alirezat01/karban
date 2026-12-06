@@ -16,7 +16,6 @@ import {
   ScanLine,
   PenTool,
   ShieldCheck,
-  QrCode,
   Calendar,
   Wallet,
   Receipt,

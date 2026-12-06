@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Ban, CheckCircle2, Eye, FileText, Pencil, Plus, Printer, Repeat, Search, Trash2 } from 'lucide-react';
 import type { AccBusiness, AccInvoice, InvoiceType } from '@/lib/acc/types';
-import { cancelInvoice, deleteDraftInvoice, issueInvoice, listInvoices, nextInvoiceNumber, saveInvoice } from '@/lib/acc/api';
+import { deleteDraftInvoice, issueInvoice, listInvoices, nextInvoiceNumber, saveInvoice } from '@/lib/acc/api';
 import { voidInvoice, deleteInvoiceFull, attachmentCounts } from '@/lib/acc/api7';
 import { VoidDeleteBtns } from './VoidDeleteBtns';
 import AttachButton from './AttachButton';

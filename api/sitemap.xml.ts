@@ -30,7 +30,7 @@ const MAX_SLUG_CHARS = 40;
 function slugifyTitle(title: string): string {
   let s = String(title || '').trim()
     .replace(/[\s\u200c]+/g, '-')
-    .replace(/[?؟!:؛،«»"'.()\[\]{}+*&%=#$@_|~^<>,؛]/g, '')
+    .replace(/[?؟!:؛،«»"'.()[\]{}+*&%=#$@_|~^<>,؛]/g, '')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
   if (s.length > MAX_SLUG_CHARS) {
