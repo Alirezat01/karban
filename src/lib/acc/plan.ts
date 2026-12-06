@@ -41,7 +41,8 @@ export type FeatureKey =
   | 'global_search'           // جست‌وجوی پیشرفته سراسری
   | 'backup';                 // پشتیبان‌گیری و بازیابی
 
-/* امکانات انحصاری نسخه پیشرفته — ۲۰ مورد (بیش از حداقل ۱۰ مورد درخواستی) */
+/* امکانات انحصاری نسخه پیشرفته — تعداد واقعی = طول همین آرایه (PRO_FEATURES.length)
+   و در هر جای سایت باید از همان خوانده شود، نه عدد ثابت */
 export interface ProFeatureInfo {
   key: FeatureKey;
   title: string;

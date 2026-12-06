@@ -56,10 +56,13 @@ function buildPlans(cfg: AccConfig) {
   ];
 }
 
-/* جدول مقایسه — تفکیک شفاف معمولی/پیشرفته (از ۱۷ امکان انحصاری) */
-const COMPARE: { label: string; trial: string; monthly: string; yearly: string }[] = [
-  { label: 'تعداد کسب‌وکار', trial: '۱', monthly: '۳', yearly: '۵' },
-  { label: 'سقف صورتحساب رسمی', trial: '۲۰ عدد', monthly: 'نامحدود', yearly: 'نامحدود' },
+/* جدول مقایسه — تفکیک شفاف معمولی/پیشرفته. سقف‌های عددی از تنظیمات ادمین (cfg)
+   خوانده می‌شوند تا با کارت پلن‌ها همیشه هماهنگ بمانند؛ تعداد امکانات پیشرفته
+   منبع واحد ندارد جز خود PRO_FEATURES.length */
+function buildCompare(cfg: AccConfig): { label: string; trial: string; monthly: string; yearly: string }[] {
+  return [
+    { label: 'تعداد کسب‌وکار', trial: formatMoney(cfg.business_limit_trial), monthly: formatMoney(cfg.business_limit_monthly), yearly: formatMoney(cfg.business_limit_yearly) },
+    { label: 'سقف صورتحساب رسمی', trial: `${formatMoney(cfg.trial_invoice_limit)} عدد`, monthly: 'نامحدود', yearly: 'نامحدود' },
   { label: 'فاکتور فروش و پیش‌فاکتور رسمی', trial: '✓', monthly: '✓', yearly: '✓' },
   { label: 'مشتریان، کالا/خدمات، بانک و صندوق', trial: '✓', monthly: '✓', yearly: '✓' },
   { label: 'ثبت هزینه روزانه', trial: '✓', monthly: '✓', yearly: '✓' },
@@ -76,7 +79,8 @@ const COMPARE: { label: string; trial: string; monthly: string; yearly: string }
   { label: 'صورت‌حساب و گردش طرف‌حساب', trial: '—', monthly: '✓', yearly: '✓' },
   { label: 'دعوت حسابدار', trial: '—', monthly: '✓', yearly: '✓' },
   { label: 'پشتیبانی', trial: 'پایه', monthly: 'عادی', yearly: 'اولویت‌دار' },
-];
+  ];
+}
 
 const FAQ = [
   { q: 'فاکتورهای این سیستم از نظر مالیاتی معتبرند؟', a: 'سیستم، فاکتور را دقیقاً با ساختار و ظاهر صورتحساب الکترونیکی سازمان امور مالیاتی صادر می‌کند و اطلاعات رسمی (شناسه ملی، شماره اقتصادی، کد پستی) را استاندارد نگه می‌دارد. اتصال مستقیم به سامانه مودیان در نقشه راه نسخه بعدی است؛ تا آن زمان ارسال به سامانه طبق روال جاری خودتان انجام می‌شود.' },
@@ -137,7 +141,7 @@ export default function AccLanding() {
               و با لوگو و امضای اختصاصی، برند خودتان را روی اسناد بگذارید.
             </p>
             <div style={{ display: 'flex', gap: '.7rem', flexWrap: 'wrap' }}>
-              <a className="button button-green" href="/حسابداری/پنل">شروع رایگان ۱۴ روزه</a>
+              <a className="button button-green" href="/حسابداری/پنل">شروع رایگان {toFaDigits(cfg.trial_days)} روزه</a>
               <a className="button" href="#acc-plans">مشاهده پلن‌ها</a>
             </div>
             <div style={{ display: 'flex', gap: '1.2rem', marginTop: '1.6rem', flexWrap: 'wrap' }}>
@@ -187,7 +191,7 @@ export default function AccLanding() {
         <div className="container">
           <div className="lux-heading"><span className="line" /><h2>پلن‌های اشتراک</h2><span className="line" /></div>
           <p style={{ textAlign: 'center', maxWidth: 640, margin: '-1rem auto 2.2rem', fontSize: '.9rem' }}>
-            با نسخه معمولی (آزمایشی) شروع کنید و ابزارهای پایه فروش را رایگان استفاده کنید؛ نسخه پیشرفته {PRO_FEATURES.length} امکان حرفه‌ای اضافه دارد — دفترخانه، گزارش مالیاتی، چک‌ها، انبار، خروجی چندفرمتی و… همه مبالغ به ریال.
+            با نسخه معمولی (آزمایشی) شروع کنید و ابزارهای پایه فروش را رایگان استفاده کنید؛ نسخه پیشرفته {toFaDigits(PRO_FEATURES.length)} امکان حرفه‌ای اضافه دارد — دفترخانه، گزارش مالیاتی، چک‌ها، انبار، خروجی چندفرمتی و… همه مبالغ به ریال.
           </p>
           <div className="acc-plans">
             {plans.map((p) => (
@@ -216,7 +220,7 @@ export default function AccLanding() {
                 </tr>
               </thead>
               <tbody>
-                {COMPARE.map((row) => (
+                {buildCompare(cfg).map((row) => (
                   <tr key={row.label}>
                     <td>{row.label}</td>
                     <td className={row.trial === '—' ? 'cmp-off' : 'cmp-on'}>{row.trial}</td>

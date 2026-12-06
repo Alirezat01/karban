@@ -1,5 +1,5 @@
 /* پنل حسابداری هوشمند کاربان — گیت دسترسی، چیدمان و روتر داخلی
-   نسخه ۲: شروع خودکار تریال ۱۴روزه + کسب‌وکار دوم/سوم فقط با پلن */
+   نسخه ۲: شروع خودکار تریال (مدت از تنظیمات acc_config) + کسب‌وکار دوم/سوم فقط با پلن */
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -11,6 +11,15 @@ import { supabase } from '@/lib/supabase';
 import { useAccAccess } from '@/lib/acc/access';
 import { createBusiness, startTrial, submitTrialRequest } from '@/lib/acc/api';
 import { featureEnabled, PLAN_TIER_LABEL, planTier, type FeatureKey } from '@/lib/acc/plan';
+import { fetchAccConfig, DEFAULT_ACC_CONFIG, type AccConfig } from '@/lib/acc/config';
+import { formatFaNumber } from '@/lib/format';
+
+/* روزها و سقف‌های تریال — از همان منبع واحد تنظیمات ادمین (fetchAccConfig) */
+function useAccTrialConfig(): AccConfig {
+  const [cfg, setCfg] = useState<AccConfig>(DEFAULT_ACC_CONFIG);
+  useEffect(() => { fetchAccConfig().then(setCfg).catch(() => {}); }, []);
+  return cfg;
+}
 import { Field, ToastHost, ConfirmHost, Modal, DigitsInput, QtyInput, toast } from "./ui";
 import Dashboard from './Dashboard';
 import PartnersPage from './PartnersPage';
@@ -157,6 +166,7 @@ function BusinessWizard({
 }: { mode: 'trial' | 'licensed'; onCreated: () => void; onCancel?: () => void }) {
   const [form, setForm] = useState<BizForm>(EMPTY_BIZ);
   const [busy, setBusy] = useState(false);
+  const cfg = useAccTrialConfig();
   const set = (k: keyof BizForm, v: unknown) => setForm((f) => ({ ...f, [k]: v }));
 
   async function submit() {
@@ -224,7 +234,7 @@ function BusinessWizard({
         )}
         <div style={{ display: 'flex', gap: '.6rem', marginTop: '.4rem' }}>
           <button className="acc-btn acc-btn-primary" disabled={busy} onClick={submit} style={{ flex: 1 }}>
-            {busy ? 'در حال انجام…' : mode === 'trial' ? 'فعال‌سازی رایگان ۱۴ روزه' : 'ساخت کسب‌وکار'}
+            {busy ? 'در حال انجام…' : mode === 'trial' ? `فعال‌سازی رایگان ${formatFaNumber(cfg.trial_days)} روزه` : 'ساخت کسب‌وکار'}
           </button>
           {onCancel && <button className="acc-btn acc-btn-outline" onClick={onCancel} disabled={busy}>انصراف</button>}
         </div>
@@ -241,6 +251,7 @@ function NoAccessGate() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
+  const cfg = useAccTrialConfig();
 
   async function submitRequest() {
     if (!phone.trim()) { toast('شماره تماس را وارد کنید', 'error'); return; }
@@ -262,20 +273,20 @@ function NoAccessGate() {
       {showWizard ? (
         <>
           <h2>فعال‌سازی نسخه آزمایشی رایگان</h2>
-          <p>۱۴ روز کامل، بدون نیاز به کارت بانکی — ۱ کسب‌وکار و تا ۲۰ صورتحساب رسمی. فقط مشخصات کسب‌وکارتان را وارد کنید تا فاکتور رسمی آماده باشد.</p>
+          <p>{formatFaNumber(cfg.trial_days)} روز کامل، بدون نیاز به کارت بانکی — {formatMoney(cfg.business_limit_trial)} کسب‌وکار و تا {formatMoney(cfg.trial_invoice_limit)} صورتحساب رسمی. فقط مشخصات کسب‌وکارتان را وارد کنید تا فاکتور رسمی آماده باشد.</p>
           <BusinessWizard mode="trial" onCreated={() => window.location.reload()} />
         </>
       ) : (
         <>
           <h2>حسابداری کاربان را رایگان امتحان کنید</h2>
-          <p>حساب شما هنوز اشتراک فعال ندارد. همین حالا نسخه آزمایشی ۱۴ روزه را بدون کارت بانکی فعال کنید یا پلن‌های اشتراک را ببینید.</p>
+          <p>حساب شما هنوز اشتراک فعال ندارد. همین حالا نسخه آزمایشی {formatFaNumber(cfg.trial_days)} روزه را بدون کارت بانکی فعال کنید یا پلن‌های اشتراک را ببینید.</p>
           <div className="gate-perks">
-            <span><CheckCircle2 size={14} /> ۱۴ روز کامل و رایگان</span>
+            <span><CheckCircle2 size={14} /> {formatFaNumber(cfg.trial_days)} روز کامل و رایگان</span>
             <span><CheckCircle2 size={14} /> فاکتور رسمی با استاندارد مالیاتی</span>
             <span><CheckCircle2 size={14} /> دفترخانه و گزارش خودکار</span>
           </div>
           <div style={{ display: 'grid', gap: '.6rem', marginTop: '1.2rem' }}>
-            <button className="acc-btn acc-btn-primary" onClick={() => setShowWizard(true)}>شروع رایگان ۱۴ روزه</button>
+            <button className="acc-btn acc-btn-primary" onClick={() => setShowWizard(true)}>شروع رایگان {formatFaNumber(cfg.trial_days)} روزه</button>
             <a className="acc-btn acc-btn-outline" href="/حسابداری">مشاهده پلن‌های اشتراک</a>
             {contactMode ? (
               <div style={{ display: 'grid', gap: '.6rem', textAlign: 'right', marginTop: '.4rem' }}>

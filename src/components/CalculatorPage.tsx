@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Scale, ShieldCheck, Table2 } from 'lucide-react';
 import { legalConfig, legalNotes } from '@/data/config';
 import { supabase } from '@/lib/supabase';
@@ -102,6 +102,12 @@ export default function CalculatorPage({ type, title, description }: Props) {
   const [params, setParams] = useState<Params>(defaultParams);
 
   const [base, setBase] = useState(defaultParams.salary.base);
+  /* اگر کاربر حقوق پایه را دستی وارد کرده باشد، تنظیمات ادمین دیگر آن را بازنویسی نمی‌کند */
+  const userEditedBaseRef = useRef(false);
+  const onBaseChange = (v: number) => {
+    userEditedBaseRef.current = true;
+    setBase(v);
+  };
   const [overtimeHours, setOvertimeHours] = useState(0);
   const [childrenCount, setChildrenCount] = useState(0);
   const [married, setMarried] = useState(false);
@@ -140,6 +146,10 @@ export default function CalculatorPage({ type, title, description }: Props) {
       .then(({ data }) => {
         if (!active || !data) return;
         const v = data.value as Record<string, unknown>;
+        /* حقوق پایه فرم هم از تنظیمات ادمین به‌روز می‌شود — مگر اینکه کاربر
+           خودش مقداری وارد کرده باشد (userEditedBaseRef) */
+        const adminBase = (v.salary as Record<string, unknown> | undefined)?.base;
+        if (!userEditedBaseRef.current && typeof adminBase === 'number') setBase(adminBase);
         setParams((prev) => {
           const salary = { ...prev.salary, ...((v.salary as object) || {}) };
           return {
@@ -224,7 +234,9 @@ export default function CalculatorPage({ type, title, description }: Props) {
   }, [vatAmount, vatMode, params.vat_rate]);
 
   const salaryTaxResult = useMemo(() => {
-    const insurance = Math.round((base + params.salary.bon + params.salary.housing) * params.salary.insurance_employee);
+    /* کاربر فقط «حقوق ماهانه مشمول» را وارد می‌کند — بیمه ۷٪ هم از همین مبلغ
+       حساب می‌شود، نه از ترکیب پایه + بن + مسکن (هم‌راستا با متن راهنمای صفحه) */
+    const insurance = Math.round(base * params.salary.insurance_employee);
     /* همان موتور واحد مالیات حقوق — برای ورودی مشابه، خروجی دو ماشین‌حساب همیشه برابر است */
     const result = calculatePayrollTax(base, payrollTaxConfigFromAdmin(params.salary.tax_exempt_monthly), insurance);
     /* معافیت نمایشی از خروجی خود موتور می‌آید تا UI همیشه همان عدد اعمال‌شده را نشان دهد */
@@ -305,7 +317,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
           {type === 'salary' && (
             <>
               <label>حقوق پایه ماهانه (ریال)
-                <FaNumberInput value={base} onChange={setBase} />
+                <FaNumberInput value={base} onChange={onBaseChange} />
               </label>
               <label>ساعت اضافه‌کاری در ماه
                 <FaNumberInput value={overtimeHours} onChange={setOvertimeHours} />
@@ -340,7 +352,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
 
               <ParamsTitle />
               <CalcTable valueHeader="مبلغ ماهانه (ریال)">
-                <TRow label="حقوق پایه روزانه × ۳۰" value={formatRial(params.salary.base)} />
+                <TRow label="حقوق پایه (ماهانه)" value={formatRial(params.salary.base)} />
                 <TRow label="بن کارگری" value={formatRial(params.salary.bon)} />
                 <TRow label="کمک‌هزینه مسکن" value={formatRial(params.salary.housing)} />
                 <TRow label="حق اولاد (هر فرزند)" value={formatRial(params.salary.child_per)} />
@@ -353,7 +365,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
           {type === 'hire' && (
             <>
               <label>حقوق پایه ماهانه کارمند (ریال)
-                <FaNumberInput value={base} onChange={setBase} />
+                <FaNumberInput value={base} onChange={onBaseChange} />
               </label>
               <CalcTable>
                 <TRow label="حقوق پایه" value={formatRial(base)} />
@@ -372,7 +384,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
           {type === 'severance' && (
             <>
               <label>آخرین حقوق ماهانه (ریال)
-                <FaNumberInput value={base} onChange={setBase} />
+                <FaNumberInput value={base} onChange={onBaseChange} />
               </label>
               <label>سابقه کار (سال)
                 <FaNumberInput value={years} onChange={setYears} />
@@ -393,7 +405,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
                 <FaNumberInput value={insuredYears} onChange={setInsuredYears} />
               </label>
               <label>میانگین حقوق دو سال آخر (ریال)
-                <FaNumberInput value={base} onChange={setBase} />
+                <FaNumberInput value={base} onChange={onBaseChange} />
               </label>
               <CalcTable valueHeader="نتیجه">
                 <TRow label="شرایط عادی (۶۰ سال + ۲۰ سال سابقه)" value={retirementResult.normal ? '✓ برقرار' : '✗ برقرار نیست'} ok={retirementResult.normal} no={!retirementResult.normal} />
@@ -408,7 +420,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
           {type === 'overtime' && (
             <>
               <label>حقوق پایه ماهانه (ریال)
-                <FaNumberInput value={base} onChange={setBase} />
+                <FaNumberInput value={base} onChange={onBaseChange} />
               </label>
               <label>ساعت اضافه‌کاری
                 <FaNumberInput value={overtimeHours} onChange={setOvertimeHours} />
@@ -462,7 +474,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
           {type === 'salary-tax' && (
             <>
               <label>حقوق ماهانه مشمول (ریال)
-                <FaNumberInput value={base} onChange={setBase} />
+                <FaNumberInput value={base} onChange={onBaseChange} />
               </label>
               <CalcTable>
                 <TRow label="بیمه سهم کارگر (۷٪)" value={formatRial(salaryTaxResult.insurance)} minus />
@@ -481,7 +493,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
           {type === 'eydi' && (
             <>
               <label>حقوق پایه ماهانه (پایه سنوات — ریال)
-                <FaNumberInput value={base} onChange={setBase} />
+                <FaNumberInput value={base} onChange={onBaseChange} />
               </label>
               <label>ماه‌های کارکرد در سال جاری (حداکثر ۱۲)
                 <FaNumberInput value={eydiMonths} onChange={setEydiMonths} />
@@ -515,7 +527,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
           {type === 'leave' && (
             <>
               <label>حقوق ماهانه (ریال)
-                <FaNumberInput value={base} onChange={setBase} />
+                <FaNumberInput value={base} onChange={onBaseChange} />
               </label>
               <label>روزهای مرخصی استحقاقی کسب‌شده
                 <FaNumberInput value={earnedDays} onChange={setEarnedDays} />
@@ -535,7 +547,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
           {type === 'termination' && (
             <>
               <label>آخرین حقوق ماهانه (ریال)
-                <FaNumberInput value={base} onChange={setBase} />
+                <FaNumberInput value={base} onChange={onBaseChange} />
               </label>
               <label>سابقه کار (سال — اعشار مجاز، مثلاً ۳٫۵)
                 <FaNumberInput value={years} onChange={setYears} decimal />

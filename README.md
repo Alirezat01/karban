@@ -104,7 +104,7 @@ A complete **double-entry accounting system** for Iranian SMEs, implemented as 3
 | **Costs & payments** | Expenses with tax status & custom categories, recurring expenses, petty cash (تنخواه)، prepayments, person payables settlement |
 | **HR & operations** | Payroll with payslips & insurance, fixed assets, projects & cost centers, service contracts |
 | **Governance** | Fiscal years & periods with **period locking**, void/delete guards, transactional backup & restore (idempotent), user activity logs, multi-user role permissions, business-level data isolation (RLS) |
-| **Business** | Subscription gate (14-day trial → paid plans), Telegram-based support, Excel/backup export, Persian (Jalali) date engine & Persian digit formatting everywhere |
+| **Business** | Subscription gate (10-day trial → paid plans), Telegram-based support, Excel/backup export, Persian (Jalali) date engine & Persian digit formatting everywhere |
 
 > The engine is validated by **21 live E2E test suites** (journal atomicity & concurrency, trial balance, sub-ledger integrity, RLS business isolation, permissions, backup/restore, Sayadi cheques, invoice voiding, numeric rounding, …) — **56 automated checks** run on every audit.
 
@@ -119,7 +119,7 @@ A complete **double-entry accounting system** for Iranian SMEs, implemented as 3
 - 💡 **Daily tax-saving tips engine** matched to the user's invoices.
 - 🗓 **Tax & insurance calendar** — VAT return, payroll insurance list, income declaration deadlines.
 - ✍️ **Digital signature canvas** → signed contract PDF export (jsPDF / pdf-lib).
-- 🎙 **Voice assistant**, print preview, subscription management (**14-day free trial → monthly / yearly / founder VIP**).
+- 🎙 **Voice assistant**, print preview, subscription management (**10-day free trial → monthly / yearly / founder VIP**).
 - Persian-optimized inputs, RTL UI, motion animations, PWA install + Capacitor Android app (APK is built manually — there is no active CI for it).
 
 ### 🔌 5. Public REST API v1
@@ -402,7 +402,7 @@ The project is in early development; bug reports and suggestions are welcome via
 | **هزینه و پرداخت** | هزینه‌ها با وضعیت مالیاتی و دسته‌بندی سفارشی، هزینه‌های تکرارشونده، تنخواه، پیش‌پرداخت، تسویه‌ی پرداختنی اشخاص |
 | **منابع انسانی و عملیات** | حقوق و دستمزد با فیش و بیمه، دارایی‌های ثابت، پروژه‌ها و مراکز هزینه، قراردادهای خدماتی |
 | **حاکمیت داده** | سال و دوره‌ی مالی با **قفل دوره**، گاردهای ابطال/حذف، بکاپ و ری‌استور تراکنشی (idempotent)، لاگ فعالیت کاربران، دسترسی چندکاربره‌ی نقش‌محور، جداسازی داده در سطح کسب‌وکار (RLS) |
-| **کسب‌وکار** | دروازه‌ی اشتراک (۱۴ روز تست رایگان ← پلن‌های پرداختی)، پشتیبانی از طریق تلگرام، خروجی اکسل و بکاپ، موتور تاریخ شمسی و اعداد فارسی در همه‌جا |
+| **کسب‌وکار** | دروازه‌ی اشتراک (۱۰ روز تست رایگان ← پلن‌های پرداختی)، پشتیبانی از طریق تلگرام، خروجی اکسل و بکاپ، موتور تاریخ شمسی و اعداد فارسی در همه‌جا |
 
 > این موتور با **۲۱ سوئیت تست E2E زنده** اعتبارسنجی می‌شود (اتمیک بودن و هم‌زمانی اسناد، تراز آزمایشی، صحت معین، جداسازی RLS کسب‌وکارها، دسترسی‌ها، بکاپ/ری‌استور، چک صیادی، ابطال فاکتور، گرد کردن مبالغ و …) — **۵۶ بررسی خودکار** در هر حسابرسی اجرا می‌شود.
 

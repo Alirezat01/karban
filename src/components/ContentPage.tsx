@@ -3,7 +3,8 @@ import { ArrowLeft, Calculator, Clock, Coins, FileText, HeartHandshake, Scale, S
 import { contractCatalog, calculatorItems, CONTRACT_TYPES, INDUSTRIES } from '@/data/config';
 import { supabase } from '@/lib/supabase';
 import { applySEO } from '@/lib/seo';
-import { formatHumanToman, formatRialNote, toNumericValue } from '@/lib/format';
+import { formatFaNumber, formatHumanToman, formatRialNote, formatServiceUnit, toNumericValue } from '@/lib/format';
+import { fetchAccConfig, DEFAULT_ACC_CONFIG, type AccConfig } from '@/lib/acc/config';
 import routeMeta from '@/data/route-meta.json';
 import { categorySlug, KNOWLEDGE_CATEGORIES } from '@/lib/slug';
 import KarbanLoader from '@/components/KarbanLoader';
@@ -42,7 +43,10 @@ const priceText = (value: string, discountPercent?: number | null): PriceView | 
   if (!base) return value;
   if (!discountPercent || discountPercent <= 0) return { final: formatHumanToman(base), rial: formatRialNote(base) };
   const discounted = Math.max(0, Math.round(base * (1 - discountPercent / 100)));
-  return { final: formatHumanToman(discounted), rial: formatRialNote(discounted), original: formatHumanToman(base) };
+  const finalText = formatHumanToman(discounted);
+  const originalText = formatHumanToman(base);
+  /* اگر قیمت با تخفیف و قیمت اصلی بعد از فرمت یکی شدند، قیمت خط‌خورده معنا ندارد */
+  return { final: finalText, rial: formatRialNote(discounted), original: originalText === finalText ? undefined : originalText };
 };
 
 export default function ContentPage({ kind, title, description, eyebrow = 'کاربان' }: Props) {
@@ -223,6 +227,12 @@ export default function ContentPage({ kind, title, description, eyebrow = 'کا�
 
 export function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
+  /* تنظیمات حسابداری — متن بنر از همان منبع واحد (cfg.trial_days) ساخته می‌شود */
+  const [cfg, setCfg] = useState<AccConfig>(DEFAULT_ACC_CONFIG);
+
+  useEffect(() => {
+    fetchAccConfig().then(setCfg).catch(() => {});
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -308,7 +318,7 @@ export function ServicesPage() {
         <h2>{plan.title}</h2>
         <p>{plan.description}</p>
         {renderPrice(plan.price, discounted)}
-        <small>{plan.unit}</small>
+        <small>{formatServiceUnit(plan.unit)}</small>
         <span className="plan-cta">{plan.kind ? 'درخواست تنظیم قرارداد' : 'ثبت درخواست مشاوره'} <ArrowLeft size={15} /></span>
       </a>
     );
@@ -329,7 +339,7 @@ export function ServicesPage() {
             <a className="plan-card plan-featured" href="/حسابداری">
               <span className="plan-badge">تازه در کاربان</span>
               <h2>حسابداری هوشمند کاربان — فاکتور رسمی مطابق قوانین مالیاتی</h2>
-              <p>صدور فاکتور رسمی با ساختار صورتحساب الکترونیکی مودیان، دفتر روزنامه و کل خودکار، گزارش ارزش افزوده و معاملات فصلی ماده ۱۶۹، لوگو و امضای اختصاصی شرکت. نسخه آزمایشی ۱۴ روزه رایگان.</p>
+              <p>صدور فاکتور رسمی با ساختار صورتحساب الکترونیکی مودیان، دفتر روزنامه و کل خودکار، گزارش ارزش افزوده و معاملات فصلی ماده ۱۶۹، لوگو و امضای اختصاصی شرکت. نسخه آزمایشی {formatFaNumber(cfg.trial_days)} روزه رایگان.</p>
               <span className="plan-cta">شروع حسابداری آزمایشی <ArrowLeft size={15} /></span>
             </a>
           </div>

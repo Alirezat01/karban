@@ -5,8 +5,10 @@
    MAX_CHARS=20000 consistent across frontend/backend/DB.
    ═════════════════════════════════════════════════════════════════════ */
 
-const SUPA_URL = 'https://rocjeanizzhfvhnuhnms.supabase.co';
-const SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g';
+const SUPA_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://rocjeanizzhfvhnuhnms.supabase.co';
+/* کلید anon در ریپو هاردکد نمی‌شود — از env خوانده می‌شود (در Vercel تنظیم شود:
+   SUPABASE_ANON_KEY یا VITE_SUPABASE_ANON_KEY)؛ بدون آن، تابع با خطای صریح 503 می‌ایستد */
+const SUPA_ANON = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
 const GEMINI_MODEL = 'gemini-3.8-flash';
 const FREE_LIMIT = 3;
 const MAX_CHARS = 20000;
@@ -100,6 +102,7 @@ export default async function handler(req, res) {
     return res.json({ ok: true, diagnostic: { env: { GEMINI_API_KEY: process.env.GEMINI_API_KEY ? 'set' : 'NOT SET' }, model: GEMINI_MODEL, max_chars: MAX_CHARS }, time: new Date().toISOString() });
   }
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method Not Allowed' });
+  if (!SUPA_ANON) return res.status(503).json({ ok: false, error: 'تنظیمات سرور ناقص است (SUPABASE_ANON_KEY)' });
 
   const authHeader = req.headers.authorization;
   if (!authHeader) return res.status(401).json({ ok: false, error: 'برای تحلیل قرارداد، باید وارد شوید', needLogin: true });

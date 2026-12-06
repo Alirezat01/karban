@@ -1,9 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = 'https://rocjeanizzhfvhnuhnms.supabase.co';
-const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g';
+/* نشانی و کلید عمومی (anon) از env خوانده می‌شود — کلید در ریپو هاردکد نمی‌شود.
+   در Vercel باید VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY تنظیم شود؛
+   نشانی پروژه عمومی است و به‌عنوان fallback محلی می‌ماند */
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://rocjeanizzhfvhnuhnms.supabase.co';
+const supabaseAnonKey: string = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+export const supabase = createClient(supabaseUrl, supabaseAnonKey || 'MISSING_VITE_SUPABASE_ANON_KEY', {
   auth: {
     persistSession: true,
     autoRefreshToken: true,

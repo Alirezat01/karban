@@ -43,23 +43,42 @@ export const rialToToman = (value: number | string): number => {
 export const formatToman = (tomanValue: number | string): string => `${formatFaNumber(tomanValue)} تومان`;
 
 /**
- * نمایش خوانا: مبالغ بزرگ با واحد میلیون/هزار تومان.
- *   ۲۹۰٬۰۰۰ تومان  → «۲۹۰ هزار تومان»
- *   ۲٬۹۰۰٬۰۰۰ تومان → «۲٫۹ میلیون تومان»
- * زیر یک میلیون تومان، عدد دقیق نمایش داده می‌شود.
+ * نمایش خوانا و «بدون گردکردن» تومانی برای قیمت فروش — هیچ‌وقت به میلیون کامل
+ * گرد نمی‌شود تا قیمت واقعی به مشتری نشان داده شود.
+ * ورودی ریال است؛ اول تومان دقیق (round(rial/10)) حساب می‌شود و بعد:
+ *   - زیر ۱٬۰۰۰ تومان              → «X تومان»
+ *   - ۱٬۰۰۰ تا ۹۹۹٬۹۹۹ تومان       → بخش‌پذیر بر ۱٬۰۰۰؟ «X هزار تومان» : «X٬XXX تومان» (عدد کامل)
+ *   - ۱٬۰۰۰٬۰۰۰ تومان و بیشتر      → میلیون و باقی‌مانده:
+ *       باقی صفر                   → «X میلیون تومان»
+ *       باقی بخش‌پذیر بر ۱٬۰۰۰     → «X میلیون و Y هزار تومان»
+ *       غیر آن                     → عدد کامل تومان با جداکننده فارسی
+ * مثال‌ها:
+ *   ۲٬۹۰۰٬۰۰۰ ریال  → «۲۹۰ هزار تومان»
+ *   ۱۵٬۰۰۰٬۰۰۰ ریال → «۱ میلیون و ۵۰۰ هزار تومان»  (نه «۲ میلیون تومان»!)
+ *   ۲۳٬۷۵۰٬۰۰۰ ریال → «۲ میلیون و ۳۷۵ هزار تومان»
+ *   ۲۴۱٬۵۳۰٬۰۰۰ ریال → «۲۴ میلیون و ۱۵۳ هزار تومان»
  */
 export const formatHumanToman = (rialValue: number | string): string => {
   const toman = rialToToman(rialValue);
-  if (toman >= 1_000_000) {
-    const millions = toman / 1_000_000;
-    const rounded = Math.round(millions * 10) / 10;
-    return `${formatFaNumber(rounded)} میلیون تومان`;
+  if (toman < 1_000) return formatToman(toman);
+  if (toman < 1_000_000) {
+    if (toman % 1_000 === 0) return `${formatFaNumber(toman / 1_000)} هزار تومان`;
+    return formatToman(toman);
   }
-  if (toman >= 10_000) {
-    const thousands = Math.round(toman / 1_000);
-    return `${formatFaNumber(thousands)} هزار تومان`;
-  }
+  const millions = Math.floor(toman / 1_000_000);
+  const rest = toman % 1_000_000;
+  if (rest === 0) return `${formatFaNumber(millions)} میلیون تومان`;
+  if (rest % 1_000 === 0) return `${formatFaNumber(millions)} میلیون و ${formatFaNumber(rest / 1_000)} هزار تومان`;
   return formatToman(toman);
+};
+
+/** واحد خدمات (مثلاً «۳۰ دقیقه») — ارقام فارسی و فاصلهٔ استاندارد بین عدد و واحد
+    («20دقیقه» → «۲۰ دقیقه») */
+export const formatServiceUnit = (unit: string): string => {
+  const fa = (unit ?? '')
+    .replace(/[٠-٩]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)])
+    .replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  return fa.trim().replace(/([۰-۹])\s*دقیقه/, '$1 دقیقه');
 };
 
 /** معادل ریالی برای نمایش ثانویه (زیر قیمت تومانی) */

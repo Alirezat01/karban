@@ -196,7 +196,7 @@ function calcJsonLd(slug: string, title: string, description: string): JsonLd {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'خانه', item: 'https://karbanapp.ir/' },
-      { '@type': 'ListItem', position: 2, name: 'ماشین‌حساب‌ها و ابزارها', item: u('/ابزارهای-هوش-مصنوعی') },
+      { '@type': 'ListItem', position: 2, name: 'ماشین‌حساب‌ها و ابزارها', item: u('/ماشین-حساب') },
       { '@type': 'ListItem', position: 3, name: title, item: u(path) },
     ],
   };

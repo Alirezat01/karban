@@ -24,9 +24,10 @@ const IP_MAX = 5;
 const MOBILE_WINDOW_MS = 60 * 60 * 1000;
 const MOBILE_MAX = 3;
 
-const SUPA_URL = 'https://rocjeanizzhfvhnuhnms.supabase.co';
-const SUPA_ANON = process.env.SUPABASE_ANON_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g';
+const SUPA_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://rocjeanizzhfvhnuhnms.supabase.co';
+/* کلید anon در ریپو هاردکد نمی‌شود — از env خوانده می‌شود (در Vercel تنظیم شود:
+   SUPABASE_ANON_KEY یا VITE_SUPABASE_ANON_KEY)؛ بدون آن، تابع با خطای صریح 503 می‌ایستد */
+const SUPA_ANON = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
 const SUPA_SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
 const adminHeaders = () => ({
@@ -487,6 +488,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method Not Allowed' });
+  if (!SUPA_ANON) return res.status(503).json({ ok: false, error: 'تنظیمات سرور ناقص است (SUPABASE_ANON_KEY)' });
 
   const rid = reqId();
   const ip = (req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').toString().split(',')[0].trim();

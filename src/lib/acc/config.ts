@@ -27,7 +27,7 @@ export interface AccConfig {
 
 export const DEFAULT_ACC_CONFIG: AccConfig = {
   vat_rate: 10,
-  trial_days: 14,
+  trial_days: 10,
   trial_invoice_limit: 20,
   price_monthly: 2_900_000,
   price_yearly: 29_000_000,

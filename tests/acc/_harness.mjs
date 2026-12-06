@@ -1,15 +1,21 @@
 /* ═══════════════════════════════════════════════════════════════════
    کاربان — بستر تست زندهٔ حسابداری (Runtime Test Harness)
    اجرا با کلید anon + کاربران آزمایشی واقعی (دقیقاً مسیر اپ واقعی)
-   نشانی و کلید عمومی پروژه از متغیر محیطی خوانده می‌شود؛ مقدار ثابت فقط
-   جایگزین محلی است (کلید anon با پالیسی‌های RLS محدود شده و عمومی است).
+   نشانی و کلید عمومی فقط از متغیر محیطی خوانده می‌شود و در ریپو هاردکد
+   نمی‌شود؛ بدون env، تست با پیام روشن متوقف می‌شود.
    ═══════════════════════════════════════════════════════════════════ */
 import { createClient } from '@supabase/supabase-js';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 
-export const SUPABASE_URL = process.env.SUPABASE_URL || 'https://rocjeanizzhfvhnuhnms.supabase.co';
-export const ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g';
+export const SUPABASE_URL = process.env.SUPABASE_URL || '';
+export const ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
+
+if (!SUPABASE_URL || !ANON_KEY) {
+  console.error('خطا: اجرای تست زندهٔ حسابداری به env نیاز دارد — SUPABASE_URL و SUPABASE_ANON_KEY را تنظیم کنید.');
+  console.error('کلید anon عمداً در ریپو هاردکد نمی‌شود (قبلاً به‌عنوان fallback جاگذاری شده بود و حذف شد).');
+  process.exit(1);
+}
 
 export const RID = randomBytes(3).toString('hex');
 const PW = 'Kb!' + randomBytes(8).toString('hex');

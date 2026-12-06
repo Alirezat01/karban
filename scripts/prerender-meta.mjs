@@ -42,6 +42,20 @@ const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL |
 const SUPABASE_ANON = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || '';
 const OG_IMAGE = `${ORIGIN}/images/og-cover.jpg`;
 
+/* ── مقادیر پیش‌فرض تنظیمات حسابداری — از منبع واحد src/lib/acc/config.ts
+   در زمان بیلد خوانده می‌شود تا متن استاتیک هرگز از DEFAULT عقب نیفتد ── */
+const accConfigTs = await readFile(resolve(process.cwd(), 'src/lib/acc/config.ts'), 'utf8');
+const accDefault = (key, fallback) => {
+  const m = accConfigTs.match(new RegExp(`${key}:\\s*(\\d+)`));
+  return m ? Number(m[1]) : fallback;
+};
+const TRIAL_DAYS = accDefault('trial_days', 10);
+const TRIAL_INVOICE_LIMIT = accDefault('trial_invoice_limit', 20);
+const faNum = (n) => new Intl.NumberFormat('fa-IR').format(n);
+
+/* مسیرهای غیر-sitemap — صفحه alias قدیمی هاب ابزارها؛ canonical اصلی /ماشین-حساب است */
+const EXCLUDE_FROM_SITEMAP = new Set(['/ابزارهای-هوش-مصنوعی']);
+
 /* ── منبع واحد متا (مشترک با App.tsx و sitemap) ── */
 const META_HOME = /** @type {{title:string;description:string}} */ (routeMeta.home);
 const META_ROUTES = /** @type {Record<string,{title:string;description:string;image?:string}>} */ (routeMeta.routes);
@@ -130,11 +144,11 @@ function breadcrumbHtml(pairs) {
 }
 
 const NAV_LINKS = [
-  ['/', 'خانه'], ['/قراردادها', 'قراردادها'], ['/ابزارهای-هوش-مصنوعی', 'ماشین‌حساب‌ها و ابزارها'],
+  ['/', 'خانه'], ['/قراردادها', 'قراردادها'], ['/ماشین-حساب', 'ماشین‌حساب‌ها و ابزارها'],
   ['/دانشنامه', 'دانشنامه'], ['/درخواست‌های-اداری', 'درخواست‌های اداری'], ['/چک-لیست‌ها', 'چک‌لیست‌های طلایی'], ['/خدمات', 'خدمات'], ['/تماس-با-ما', 'تماس با ما'],
 ];
 const FOOTER_LINKS = [
-  ['/دانشنامه', 'دانشنامه'], ['/قراردادها', 'قراردادها'], ['/خدمات', 'خدمات'], ['/ابزارهای-هوش-مصنوعی', 'ماشین‌حساب‌ها و ابزارها'],
+  ['/دانشنامه', 'دانشنامه'], ['/قراردادها', 'قراردادها'], ['/خدمات', 'خدمات'], ['/ماشین-حساب', 'ماشین‌حساب‌ها و ابزارها'],
   ['/درخواست‌های-اداری', 'درخواست‌های اداری'], ['/چک-لیست‌ها', 'چک‌لیست‌های طلایی'], ['/کتابخانه-قوانین', 'کتابخانه قوانین'], ['/درباره-ما', 'درباره ما'], ['/تماس-با-ما', 'تماس با ما'],
   ['/قوانین', 'قوانین و شرایط'], ['/حریم-خصوصی', 'حریم خصوصی'],
 ];
@@ -634,27 +648,44 @@ async function main() {
       const d = s.discount_percent || 0;
       /* نمایش قیمت هماهنگ با React: تومان خوانا + معادل ریال ثانویه (مبلغ خام ریال می‌ماند) */
       const fa = (n) => new Intl.NumberFormat('fa-IR').format(Math.round(n));
+      /* mirror of src/lib/format.ts formatHumanToman — بدون گردکردن به میلیون کامل (keep in sync) */
       const humanToman = (rial) => {
         const t = Math.round(rial / 10);
-        if (t >= 1000000) return `${fa(Math.round((t / 1000000) * 10) / 10)} میلیون تومان`;
-        if (t >= 10000) return `${fa(Math.round(t / 1000))} هزار تومان`;
+        if (t < 1000) return `${fa(t)} تومان`;
+        if (t < 1000000) {
+          if (t % 1000 === 0) return `${fa(t / 1000)} هزار تومان`;
+          return `${fa(t)} تومان`;
+        }
+        const millions = Math.floor(t / 1000000);
+        const rest = t % 1000000;
+        if (rest === 0) return `${fa(millions)} میلیون تومان`;
+        if (rest % 1000 === 0) return `${fa(millions)} میلیون و ${fa(rest / 1000)} هزار تومان`;
         return `${fa(t)} تومان`;
       };
       const baseNum = Number(String(s.price || '').replace(/[^\d.-]/g, '')) || 0;
       let priceHtml = `<strong>${esc(humanToman(baseNum))}</strong> <small>معادل ${esc(fa(baseNum))} ریال</small>`;
       if (d > 0 && baseNum > 0) {
         const discounted = Math.max(0, Math.round(baseNum * (1 - d / 100)));
-        priceHtml = `<strong>${esc(humanToman(discounted))}</strong> <del>${esc(humanToman(baseNum))}</del> <small>معادل ${esc(fa(discounted))} ریال</small>`;
+        /* اگر قیمت با تخفیف و قیمت اصلی بعد از فرمت یکی شدند، قیمت خط‌خورده را نشان نده */
+        const finalText = humanToman(discounted);
+        const originalText = humanToman(baseNum);
+        priceHtml = `<strong>${esc(finalText)}</strong>${originalText === finalText ? '' : ` <del>${esc(originalText)}</del>`} <small>معادل ${esc(fa(discounted))} ریال</small>`;
       }
       const ribbon = d > 0 ? '<span class="discount-ribbon">قیمت فعلی</span>' : '';
+      /* mirror of src/lib/format.ts formatServiceUnit — ارقام فارسی + فاصلهٔ استاندارد (keep in sync) */
+      const unitFa = (unit) => String(unit || '')
+        .replace(/[٠-٩]/g, (ch) => '۰۱۲۳۴۵۶۷۸۹'['٠١٢٣٤٥٦٧٨٩'.indexOf(ch)])
+        .replace(/[0-9]/g, (ch) => '۰۱۲۳۴۵۶۷۸۹'[Number(ch)])
+        .trim()
+        .replace(/([۰-۹])\s*دقیقه/, '$1 دقیقه');
       const cta = s.kind ? 'درخواست تنظیم قرارداد ←' : 'ثبت درخواست مشاوره ←';
-      return `<a class="plan-card plan-link ${s.featured ? 'plan-featured' : ''}" href="${url(`/سفارش/${s.id}`)}">${ribbon}<h2>${esc(s.title)}</h2><p>${esc(s.description || '')}</p>${priceHtml}<small>${esc(s.unit || '')}</small><span class="plan-cta">${cta}</span></a>`;
+      return `<a class="plan-card plan-link ${s.featured ? 'plan-featured' : ''}" href="${url(`/سفارش/${s.id}`)}">${ribbon}<h2>${esc(s.title)}</h2><p>${esc(s.description || '')}</p>${priceHtml}<small>${esc(unitFa(s.unit))}</small><span class="plan-cta">${cta}</span></a>`;
     };
     const inner =
       `${shell('/خدمات', [{ name: 'خدمات', path: '/خدمات' }])}` +
       `${pageOpen('خدمات تخصصی کاربان', false)}` +
       `<div class="narrow-content"><h1>خدمات قراردادی و تخصصی</h1><p class="lead">روی هر خدمت بزنید تا توضیح کامل را ببینید و همان‌جا سفارش بدهید.</p></div>` +
-      `<section><h2>نرم‌افزار حسابداری هوشمند کاربان</h2><div class="plans-grid"><a class="plan-card plan-featured" href="${url('/حسابداری')}"><span class="plan-badge">تازه در کاربان</span><h2>حسابداری هوشمند کاربان — فاکتور رسمی مطابق قوانین مالیاتی</h2><p>صدور فاکتور رسمی با ساختار صورتحساب الکترونیکی مودیان، دفترخانه خودکار، گزارش ارزش افزوده و معاملات فصلی ماده ۱۶۹، لوگو و امضای اختصاصی شرکت. نسخه آزمایشی ۱۴ روزه رایگان.</p><span class="plan-cta">شروع حسابداری آزمایشی ←</span></a></div></section>` +
+      `<section><h2>نرم‌افزار حسابداری هوشمند کاربان</h2><div class="plans-grid"><a class="plan-card plan-featured" href="${url('/حسابداری')}"><span class="plan-badge">تازه در کاربان</span><h2>حسابداری هوشمند کاربان — فاکتور رسمی مطابق قوانین مالیاتی</h2><p>صدور فاکتور رسمی با ساختار صورتحساب الکترونیکی مودیان، دفترخانه خودکار، گزارش ارزش افزوده و معاملات فصلی ماده ۱۶۹، لوگو و امضای اختصاصی شرکت. نسخه آزمایشی ${faNum(TRIAL_DAYS)} روزه رایگان.</p><span class="plan-cta">شروع حسابداری آزمایشی ←</span></a></div></section>` +
       groups.filter(([, items]) => items.length).map(([t, items]) => `<section><h2>${esc(t)}</h2><div class="plans-grid">${items.map(card).join('')}</div></section>`).join('') +
       `<div class="guarantee"><span><strong>پیش از هر سفارش،</strong> قوانین و شرایط کاربان را در صفحه «قوانین» بخوانید؛ شفافیت، اصل اول ماست.</span></div>` +
       relatedBox('صفحات مرتبط', [
@@ -706,7 +737,7 @@ async function main() {
       ['دسترسی کنترل‌شده', 'دعوت حسابدار با نقش محدود، ثبت امن در دیتابیس ابری و گزارش کامل عملکرد مالی.'],
     ];
     const accPlans = [
-      ['نسخه آزمایشی', 'رایگان', '۱۴ روز کامل، بدون نیاز به کارت', ['تمام امکانات نسخه کامل', 'تا ۲۰ صورتحساب', 'بدون تعهد خرید']],
+      [`نسخه آزمایشی`, 'رایگان', `${faNum(TRIAL_DAYS)} روز کامل، بدون نیاز به کارت`, ['تمام امکانات نسخه کامل', `تا ${faNum(TRIAL_INVOICE_LIMIT)} صورتحساب`, 'بدون تعهد خرید']],
       ['اشتراک ماهانه', '۲۹۰٬۰۰۰', 'تومان در ماه', ['صورتحساب نامحدود', 'دفترخانه و گزارش‌های کامل', 'لوگو، امضا و مهر اختصاصی', 'دعوت حسابدار']],
       ['اشتراک سالانه', '۲٬۹۰۰٬۰۰۰', 'تومان در سال — ۲ ماه هدیه', ['همه امکانات پلن ماهانه', '۲ ماه رایگان', 'اولویت پشتیبانی']],
     ];
@@ -721,7 +752,7 @@ async function main() {
       `<section class="acc-landing-hero"><div class="container acc-landing-grid"><div>` +
       `<h1>نرم‌افزار حسابداری هوشمند کاربان</h1>` +
       `<p class="lead">حسابداری کامل و دقیق بر اساس قوانین سازمان امور مالیاتی ایران — به سادگی چند کلیک. فاکتور رسمی با ظاهر استاندارد مودیان بزنید، دفترخانه و گزارش‌ها را خودکار بگیرید و با لوگو و امضای اختصاصی، برند خودتان را روی اسناد بگذارید.</p>` +
-      `<a class="button button-green" href="${url('/حسابداری/پنل')}">شروع رایگان ۱۴ روزه</a> <a class="button" href="#acc-plans">مشاهده پلن‌ها</a>` +
+      `<a class="button button-green" href="${url('/حسابداری/پنل')}">شروع رایگان ${faNum(TRIAL_DAYS)} روزه</a> <a class="button" href="#acc-plans">مشاهده پلن‌ها</a>` +
       `</div><div class="acc-landing-mock">` +
       [['فروش این ماه', '۴۸٬۲۰۰٬۰۰۰ ریال'], ['دریافتی این ماه', '۳۹٬۵۰۰٬۰۰۰ ریال'], ['مطالبات از مشتریان', '۱۲٬۷۰۰٬۰۰۰ ریال'], ['مالیات ارزش افزوده دوره', '۴٬۸۲۰٬۰۰۰ ریال'], ['سود خالص فصل', '۹٬۱۴۰٬۰۰۰ ریال']]
         .map(([k, v]) => `<div class="mock-row"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('') +
@@ -1033,9 +1064,10 @@ p{color:#4a5b6a;line-height:2;font-size:.95rem;margin-bottom:1.6rem}
     } catch (e) {
       console.warn(`sitemap: requests skipped (${String(e).slice(0, 80)})`);
     }
-    /* فقط URLهایی که واقعاً در همین بیلد فایل دارند + dedupe (حفظ آخرین) */
+    /* فقط URLهایی که واقعاً در همین بیلد فایل دارند + مسیرهای حذف‌شده + dedupe (حفظ آخرین) */
     const byPath = new Map();
     for (const r of rows) {
+      if (EXCLUDE_FROM_SITEMAP.has(r.path)) continue;
       if (r.path !== '/' && !manifestRoutes.has(r.path)) continue;
       byPath.set(r.path, r);
     }

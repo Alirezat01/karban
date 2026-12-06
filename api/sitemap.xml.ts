@@ -13,6 +13,16 @@ const KNOWLEDGE_CATEGORIES = (routeMeta as { knowledgeCategories?: string[] }).k
 
 type Row = { path: string; priority: string; lastmod?: string };
 
+/* مسیرهای غیر-sitemap — صفحه alias قدیمی هاب ابزارها؛ canonical اصلی /ماشین-حساب است
+   و صفحات تک‌ابزار زیر /ابزارهای-هوش-مصنوعی/... سر جایشان می‌مانند */
+const EXCLUDE_FROM_SITEMAP: Set<string> = new Set(['/ابزارهای-هوش-مصنوعی']);
+
+/* اتصال Supabase فقط از env (کلید anon در ریپو هاردکد نمی‌شود).
+   در Vercel باید SUPABASE_URL و SUPABASE_ANON_KEY تنظیم شود؛
+   بدون env فقط صفحات استاتیک در sitemap می‌آیند و خطای 500 نداریم */
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+
 /* صفحات ثابت: هاب‌ها + ابزارها + دسته‌های دانشنامه + چک‌لیست‌ها + کتابخانه قوانین —
    همه از همان JSONهایی که prerender صفحه می‌سازد تا هیچ‌وقت از بیلد عقب نیفتد */
 const STATIC_ROWS: Row[] = [
@@ -67,10 +77,9 @@ async function fetchPrerendered(): Promise<Set<string> | null> {
 }
 
 export default async function handler(req: VercelReq, res: VercelRes) {
-  const supabase = createClient(
-    'https://rocjeanizzhfvhnuhnms.supabase.co',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g',
-  );
+  const hasDb = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+  const supabase = hasDb ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  if (!hasDb) console.warn('[sitemap] envهای Supabase تنظیم نشده‌اند — فقط صفحات استاتیک در sitemap می‌آیند');
 
   const prerendered = await fetchPrerendered();
   /* فقط URLهایی که فایل prerender دارند → هماهنگی کامل sitemap با بیلد */
@@ -80,6 +89,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
      زنجیره fallback برای نبودن ستون‌های اختیاری (updated_at/is_published)؛
      خطای واقعی دیتابیس ⇒ خروجی خالی — هیچ‌وقت انتشار کورکورانه */
   async function fetchContracts(): Promise<Row[]> {
+    if (!supabase) return [];
     for (const select of ['id,updated_at,created_at,is_published', 'id,created_at,is_published', 'id,created_at']) {
       const { data, error } = await supabase.from('contracts').select(select).order('id');
       if (error) {
@@ -95,6 +105,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
 
   /* مقاله‌ها: URL اسلاگ (عنوان-شناسه)؛ زنجیره fallback برای نبود ستون‌های اختیاری */
   async function fetchArticles(): Promise<Row[]> {
+    if (!supabase) return [];
     for (const select of ['id,title,updated_at,created_at', 'id,title,created_at']) {
       const { data, error } = await supabase.from('articles').select(select).order('id');
       if (error) {
@@ -111,6 +122,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
   }
 
   async function fetchRequests(): Promise<Row[]> {
+    if (!supabase) return [];
     for (const select of ['id,updated_at,created_at', 'id,created_at', 'id']) {
       const { data, error } = await supabase.from('admin_requests').select(select).order('id');
       if (error) {
@@ -129,7 +141,7 @@ export default async function handler(req: VercelReq, res: VercelRes) {
   try {
     const [contracts, articles, requests] = await Promise.all([fetchContracts(), fetchArticles(), fetchRequests()]);
 
-    const rows = [...STATIC_ROWS, ...contracts, ...articles, ...requests].filter((r) => inBuild(r.path));
+    const rows = [...STATIC_ROWS, ...contracts, ...articles, ...requests].filter((r) => !EXCLUDE_FROM_SITEMAP.has(r.path) && inBuild(r.path));
 
     /* dedupe بر اساس مسیر (حفظ آخرین = با lastmod) */
     const byPath = new Map<string, Row>();

@@ -14,6 +14,8 @@
  */
 import { CONTRACT_TYPES, INDUSTRIES, contractCatalog } from '@/data/config';
 import { formatFaNumber } from '@/lib/format';
+import { DEFAULT_ACC_CONFIG } from '@/lib/acc/config';
+import { PRO_FEATURES } from '@/lib/acc/plan';
 
 const contractTypes = CONTRACT_TYPES.length;
 const industries = INDUSTRIES.length;
@@ -28,12 +30,12 @@ export const siteStats = {
   calculatorsCount: 13,
   /** مقاله‌های عمومی منتشرشده و ایندکس‌شدنی — هماهنگ با تعداد URLهای مقاله در sitemap (عدد زنده در LiveStats نمایش داده می‌شود) */
   publicArticlesCount: 53,
-  /** دوره آزمایشی نرم‌افزار حسابداری — هماهنگ با acc_start_trial در دیتابیس */
-  accountingTrialDays: 14,
-  /** سقف صورتحساب رسمی در دوره آزمایشی حسابداری — هماهنگ با trial_invoice_limit */
-  accountingTrialInvoiceLimit: 20,
-  /** امکانات پیشرفته نسخه پیشرفته حسابداری — هماهنگ با PRO_FEATURES */
-  accountingProExtraFeatures: 17,
+  /** دوره آزمایشی نرم‌افزار حسابداری — از منبع واحد DEFAULT_ACC_CONFIG.trial_days (src/lib/acc/config.ts) */
+  accountingTrialDays: DEFAULT_ACC_CONFIG.trial_days,
+  /** سقف صورتحساب رسمی در دوره آزمایشی حسابداری — از منبع واحد DEFAULT_ACC_CONFIG.trial_invoice_limit */
+  accountingTrialInvoiceLimit: DEFAULT_ACC_CONFIG.trial_invoice_limit,
+  /** امکانات پیشرفته نسخه پیشرفته حسابداری — شمارش واقعی PRO_FEATURES در src/lib/acc/plan.ts */
+  accountingProExtraFeatures: PRO_FEATURES.length,
 } as const;
 
 /** متن استاندارد ارجاع به نسخه‌های تخصصی — هر جا به ۱۴۷۲ اشاره می‌شود از این استفاده شود */

@@ -71,7 +71,8 @@ export async function createBusiness(input: Partial<AccBusiness> & { contact_nam
   return biz as AccBusiness;
 }
 
-/* شروع خودکار نسخه آزمایشی ۱۴ روزه — یک‌بار برای هر کاربر، بدون تایید ادمین */
+/* شروع خودکار نسخه آزمایشی — یک‌بار برای هر کاربر، بدون تایید ادمین؛
+   مدت آزمایشی سمت دیتابیس از تنظیمات acc_config خوانده می‌شود */
 export async function startTrial(input: Partial<AccBusiness> & { contact_name?: string; contact_phone?: string }) {
   const { data, error } = await supabase.rpc('acc_start_trial', { p_form: input as unknown as Record<string, unknown> });
   if (error) throw error;

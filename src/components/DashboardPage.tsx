@@ -6,6 +6,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { formatFaDate, formatFaNumber } from '@/lib/format';
+import { siteStats } from '@/data/siteStats';
 import { useCountUp } from '@/lib/reveal';
 import { notifyAdmin } from '@/lib/notify';
 import { notifyTelegram } from '@/lib/acc/telegram';
@@ -264,7 +265,7 @@ function MyAccounting() {
             هنوز اشتراک حسابداری فعال نداری. با نسخه رایگان شروع کن: فاکتور رسمی استاندارد مالیاتی، مشتریان، کالا و خدمات، بانک و صندوق و ثبت هزینه‌های روزانه — بدون نیاز به کارت بانکی.
           </p>
           <div style={{ display: 'flex', gap: '.6rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-            <a className="button button-green" href="/حسابداری/پنل">شروع رایگان ۱۴ روزه <Sparkles size={15} /></a>
+            <a className="button button-green" href="/حسابداری/پنل">شروع رایگان {formatFaNumber(siteStats.accountingTrialDays)} روزه <Sparkles size={15} /></a>
             <a className="button button-outline" href="/حسابداری">معرفی و پلن‌ها</a>
           </div>
         </>
