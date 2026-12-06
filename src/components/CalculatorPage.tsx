@@ -3,6 +3,7 @@ import { ArrowLeft, Scale, ShieldCheck, Table2 } from 'lucide-react';
 import { legalConfig, legalNotes } from '@/data/config';
 import { supabase } from '@/lib/supabase';
 import { formatRial, formatFaNumber } from '@/lib/format';
+import { calculatePayrollTax, payrollTaxConfigFromAdmin } from '@/lib/payrollTax';
 import FaNumberInput from '@/components/FaNumberInput';
 import calcSeo from '@/data/calc-seo.json';
 
@@ -161,26 +162,8 @@ export default function CalculatorPage({ type, title, description }: Props) {
     const childPay = childrenCount * params.salary.child_per;
     const gross = base + params.salary.bon + params.salary.housing + familyPay + childPay + overtimePay + bonus;
     const insurance = Math.round((base + params.salary.bon + params.salary.housing) * params.salary.insurance_employee);
-    const taxable = Math.max(0, gross - insurance - params.salary.tax_exempt_monthly);
-    let tax = 0;
-    if (taxable > 0) {
-      const steps = [
-        { up: params.salary.tax_exempt_monthly * 0.25, rate: 0.1 },
-        { up: params.salary.tax_exempt_monthly * 0.5, rate: 0.15 },
-        { up: params.salary.tax_exempt_monthly * 1, rate: 0.2 },
-        { up: Infinity, rate: 0.3 },
-      ];
-      let rest = taxable;
-      let prevUp = 0;
-      for (const s of steps) {
-        const slice = Math.min(rest, s.up - prevUp);
-        if (slice > 0) tax += slice * s.rate;
-        rest -= slice;
-        prevUp = s.up;
-        if (rest <= 0) break;
-      }
-    }
-    tax = Math.round(tax);
+    /* مالیات از موتور واحد payrollTax — همان موتور ماشین‌حساب «مالیات حقوق» */
+    const tax = calculatePayrollTax(gross, payrollTaxConfigFromAdmin(params.salary.tax_exempt_monthly), insurance).monthlyTax;
     const net = gross - insurance - tax - deduction;
     return { overtimePay, familyPay, childPay, gross, insurance, tax, net };
   }, [base, bonus, deduction, hourly, married, childrenCount, overtimeHours, params.salary]);
@@ -237,20 +220,9 @@ export default function CalculatorPage({ type, title, description }: Props) {
 
   const salaryTaxResult = useMemo(() => {
     const insurance = Math.round((base + params.salary.bon + params.salary.housing) * params.salary.insurance_employee);
-    const monthlyTaxable = Math.max(0, base - insurance - params.salary.tax_exempt_monthly);
-    const annualTaxable = monthlyTaxable * 12;
-    let rest = annualTaxable;
-    let prev = 0;
-    const rows: { label: string; amount: number }[] = [];
-    for (const b of legalConfig.taxBrackets) {
-      const slice = Math.min(rest, b.max - prev);
-      if (slice > 0) rows.push({ label: `پله ${Math.round(b.rate * 100)}٪`, amount: Math.round(slice * b.rate) });
-      rest -= slice;
-      prev = b.max;
-      if (rest <= 0) break;
-    }
-    const total = rows.reduce((s, r) => s + r.amount, 0);
-    return { insurance, monthlyTaxable, rows, total, monthly: Math.round(total / 12) };
+    /* همان موتور واحد مالیات حقوق — برای ورودی مشابه، خروجی دو ماشین‌حساب همیشه برابر است */
+    const result = calculatePayrollTax(base, payrollTaxConfigFromAdmin(params.salary.tax_exempt_monthly), insurance);
+    return { insurance, monthlyTaxable: result.taxableIncome, rows: result.bracketBreakdown, monthly: result.monthlyTax, annual: result.annualTax };
   }, [base, params.salary]);
 
   const eydiResult = useMemo(() => {
@@ -319,7 +291,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
   return (
     <section className="inner-page">
       <div className="container narrow-content">
-        <span className="eyebrow">ابزارهای هوش مصنوعی · قانون کار ۱۴۰۵</span>
+        <span className="eyebrow">ماشین‌حساب‌های کاربان · قانون کار ۱۴۰۵</span>
         <h1>{title}</h1>
         <p className="lead">{description}</p>
 
@@ -490,12 +462,13 @@ export default function CalculatorPage({ type, title, description }: Props) {
                 <TRow label="بیمه سهم کارگر (۷٪)" value={formatRial(salaryTaxResult.insurance)} minus />
                 <TRow label="معافیت ماهانه مالیات" value={formatRial(params.salary.tax_exempt_monthly)} minus />
                 <TRow label="مازاد مشمول ماهانه" value={formatRial(salaryTaxResult.monthlyTaxable)} />
-                {salaryTaxResult.rows.map((r) => (
-                  <TRow key={r.label} label={r.label} value={formatRial(r.amount)} />
+                {salaryTaxResult.rows.map((r, i) => (
+                  <TRow key={`${r.from}-${r.to ?? 'inf'}`} label={`پله ${formatFaNumber(i + 1)} — ${formatFaNumber(Math.round(r.rate * 100))}٪`} value={formatRial(r.tax)} />
                 ))}
-                <TRow label="جمع مالیات سالانه" value={formatRial(salaryTaxResult.total)} strong />
-                <TRow label="مالیات ماهانه تقریبی" value={formatRial(salaryTaxResult.monthly)} strong />
+                <TRow label="مالیات ماهانه حقوق" value={formatRial(salaryTaxResult.monthly)} strong />
+                <TRow label="معادل سالانه (ماهانه × ۱۲)" value={formatRial(salaryTaxResult.annual)} />
               </CalcTable>
+              <p className="muted-note">این ماشین‌حساب از همان موتور محاسبه ماشین‌حساب «حقوق و دستمزد» استفاده می‌کند؛ برای ورودی مشابه هر دو خروجی یکسانی می‌دهند.</p>
             </>
           )}
 

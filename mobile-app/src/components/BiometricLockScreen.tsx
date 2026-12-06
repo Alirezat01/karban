@@ -418,7 +418,10 @@ export const BiometricLockScreen: React.FC<BiometricLockScreenProps> = ({
                   })}
                 </div>
                 <div className="text-[11px] text-slate-400 tabular-nums">
-                  رمز ۴ رقمی نئوبانک (پیش‌فرض آزمایشی: <strong className="text-amber-400">{toFaDigits(config.pinCode)}</strong>)
+                  برای ورود، رمز عبور یا احراز هویت دستگاه خود را وارد کنید.
+                  {import.meta.env.DEV && (
+                    <span className="text-amber-400/80"> (دمو: {toFaDigits(config.pinCode)})</span>
+                  )}
                 </div>
               </div>
 

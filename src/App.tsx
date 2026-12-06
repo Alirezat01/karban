@@ -68,9 +68,9 @@ const AccLanding = React.lazy(() => import('@/components/acc/AccLanding'));
 const AccPanel = React.lazy(() => import('@/components/acc/AccPanel'));
 const AuthCallbackPage = React.lazy(() => import('@/components/AuthCallbackPage'));
 
-function Page({ title, description, breadcrumb, children, jsonLd, noindex, image }: { title: string; description: string; breadcrumb?: (string | { name: string; href: string })[]; children: ReactNode; jsonLd?: JsonLd; noindex?: boolean; image?: string }) {
+function Page({ title, description, breadcrumb, children, jsonLd, noindex, image, canonicalPath }: { title: string; description: string; breadcrumb?: (string | { name: string; href: string })[]; children: ReactNode; jsonLd?: JsonLd; noindex?: boolean; image?: string; canonicalPath?: string }) {
   return (
-    <Layout title={title} description={description} breadcrumb={breadcrumb} jsonLd={jsonLd} noindex={noindex} image={image}>
+    <Layout title={title} description={description} breadcrumb={breadcrumb} jsonLd={jsonLd} noindex={noindex} image={image} canonicalPath={canonicalPath}>
       <Suspense fallback={<KarbanLoader label="در حال آماده‌سازی…" />}>
         {children}
       </Suspense>
@@ -196,7 +196,7 @@ function calcJsonLd(slug: string, title: string, description: string): JsonLd {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'خانه', item: 'https://karbanapp.ir/' },
-      { '@type': 'ListItem', position: 2, name: 'ابزارهای هوش مصنوعی', item: u('/ابزارهای-هوش-مصنوعی') },
+      { '@type': 'ListItem', position: 2, name: 'ماشین‌حساب‌ها و ابزارها', item: u('/ابزارهای-هوش-مصنوعی') },
       { '@type': 'ListItem', position: 3, name: title, item: u(path) },
     ],
   };
@@ -355,7 +355,7 @@ export default function App() {
 
   if (segments[0] === 'تحلیل-قرارداد') {
     return (
-      <Page title="تحلیل هوشمند قرارداد با AI | کاربان" description="قراردادت را آپلود کن، هوش مصنوعی بندهای پرخطر و نکات حقوقی را علامت‌گذاری می‌کند." breadcrumb={[{ name: 'ابزارهای هوش مصنوعی', href: '/ابزارهای-هوش-مصنوعی' }, 'تحلیل قرارداد']} noindex>
+      <Page title="تحلیل هوشمند قرارداد با AI | کاربان" description="قراردادت را آپلود کن، هوش مصنوعی بندهای پرخطر و نکات حقوقی را علامت‌گذاری می‌کند." breadcrumb={[{ name: 'ماشین‌حساب‌ها و ابزارها', href: '/ابزارهای-هوش-مصنوعی' }, 'تحلیل قرارداد']} noindex>
         <ContractAnalyzerPage />
       </Page>
     );
@@ -363,7 +363,7 @@ export default function App() {
 
   if (segments[0] === 'دستیار-حقوقی') {
     return (
-      <Page title="دستیار حقوقی هوشمند | کاربان" description="پرسش حقوقی خود را بپرس، دستیار AI کاربان با استناد به قانون پاسخ می‌دهد." breadcrumb={[{ name: 'ابزارهای هوش مصنوعی', href: '/ابزارهای-هوش-مصنوعی' }, 'دستیار حقوقی']} noindex>
+      <Page title="دستیار حقوقی هوشمند | کاربان" description="پرسش حقوقی خود را بپرس، دستیار AI کاربان با استناد به قانون پاسخ می‌دهد." breadcrumb={[{ name: 'ماشین‌حساب‌ها و ابزارها', href: '/ابزارهای-هوش-مصنوعی' }, 'دستیار حقوقی']} noindex>
         <LegalChatbot />
       </Page>
     );
@@ -371,7 +371,7 @@ export default function App() {
 
   if (segments[0] === 'اظهارنامه-مالیات') {
     return (
-      <Page title="کمک‌حساب اظهارنامه مالیات بر درآمد | کاربان" description="محاسبه مالیات تشخیصی اشخاص حقیقی و عملکرد سالانه اشخاص حقوقی با خروجی XML." breadcrumb={[{ name: 'ابزارهای هوش مصنوعی', href: '/ابزارهای-هوش-مصنوعی' }, 'اظهارنامه مالیات']}>
+      <Page title="کمک‌حساب اظهارنامه مالیات بر درآمد | کاربان" description="محاسبه مالیات تشخیصی اشخاص حقیقی و عملکرد سالانه اشخاص حقوقی با خروجی XML." breadcrumb={[{ name: 'ماشین‌حساب‌ها و ابزارها', href: '/ابزارهای-هوش-مصنوعی' }, 'اظهارنامه مالیات']}>
         <TaxReturnPage />
       </Page>
     );
@@ -465,7 +465,7 @@ export default function App() {
     if (segments.length === 1) {
       return (
         <Page title={META_ROUTES['/قراردادها'].title} description={META_ROUTES['/قراردادها'].description} image={META_ROUTES['/قراردادها'].image} breadcrumb={[{ name: 'قراردادها', href: '/قراردادها' }]}>
-          <ContentPage kind="contracts" title="بانک قراردادهای کاربان — دانلود نمونه قرارداد آماده" description="بیش از ۹۰ نمونه قرارداد استاندارد در ۵ نوع و اصناف مختلف؛ دانلود رایگان با موبایل، نسخه تخصصی صنف یا نگارش اختصاصی." eyebrow="قراردادها" />
+          <ContentPage kind="contracts" title="بانک قراردادهای کاربان — دانلود نمونه قرارداد آماده" description="۱۰۶ قرارداد آماده در ۲۳ نوع قرارداد و ۶۴ صنف؛ دانلود رایگان با موبایل، نسخه تخصصی صنف یا نگارش اختصاصی. ترکیب نوع قرارداد و صنف تا ۱٬۴۷۲ نسخه تخصصی قابل تولید دارد." eyebrow="قراردادها" />
         </Page>
       );
     }
@@ -485,36 +485,48 @@ export default function App() {
     );
   }
 
-  if (segments[0] === 'ابزارهای-هوش-مصنوعی') {
-    if (segments[1] === 'تست-سلامت') {
+  if (segments[0] === 'ابزارهای-هوش-مصنوعی' || segments[0] === 'ماشین-حساب') {
+    /* /ماشین-حساب فقط alias نمایشی هاب است — canonical روی مسیر اصلی می‌ماند */
+    const isAlias = segments[0] === 'ماشین-حساب';
+
+    if (!isAlias && segments[1] === 'تست-سلامت') {
       return (
-        <Page title={META_TOOLS['تست-سلامت'].title} description={META_TOOLS['تست-سلامت'].description} image={META_ROUTES['/ابزارهای-هوش-مصنوعی'].image} breadcrumb={['ابزارهای هوش مصنوعی', display(META_TOOLS['تست-سلامت'].title)]}>
+        <Page title={META_TOOLS['تست-سلامت'].title} description={META_TOOLS['تست-سلامت'].description} image={META_ROUTES['/ابزارهای-هوش-مصنوعی'].image} breadcrumb={['ماشین‌حساب‌ها و ابزارها', display(META_TOOLS['تست-سلامت'].title)]}>
           <BusinessHealthPage />
         </Page>
       );
     }
 
-    if (segments[1] === 'ساخت-قرارداد') {
+    if (!isAlias && segments[1] === 'ساخت-قرارداد') {
       return (
-        <Page title={META_TOOLS['ساخت-قرارداد'].title} description={META_TOOLS['ساخت-قرارداد'].description} image={META_ROUTES['/ابزارهای-هوش-مصنوعی'].image} breadcrumb={['ابزارهای هوش مصنوعی', display(META_TOOLS['ساخت-قرارداد'].title)]}>
+        <Page title={META_TOOLS['ساخت-قرارداد'].title} description={META_TOOLS['ساخت-قرارداد'].description} image={META_ROUTES['/ابزارهای-هوش-مصنوعی'].image} breadcrumb={['ماشین‌حساب‌ها و ابزارها', display(META_TOOLS['ساخت-قرارداد'].title)]}>
           <ContractBuilderPage />
         </Page>
       );
     }
 
-    const calcSlug = segments[1] as string;
-    const calc = calcSlug ? calcMap[calcSlug] : undefined;
-    if (calc) {
-      return (
-        <Page title={calc.title} description={calc.desc} breadcrumb={['ابزارهای هوش مصنوعی', display(calc.title)]} jsonLd={calcJsonLd(calcSlug, calc.title, calc.desc)}>
-          <CalculatorPage type={calc.type} title={display(calc.title)} description={calc.desc} />
-        </Page>
-      );
+    if (!isAlias) {
+      const calcSlug = segments[1] as string;
+      const calc = calcSlug ? calcMap[calcSlug] : undefined;
+      if (calc) {
+        return (
+          <Page title={calc.title} description={calc.desc} breadcrumb={['ماشین‌حساب‌ها و ابزارها', display(calc.title)]} jsonLd={calcJsonLd(calcSlug, calc.title, calc.desc)}>
+            <CalculatorPage type={calc.type} title={display(calc.title)} description={calc.desc} />
+          </Page>
+        );
+      }
     }
 
     return (
-           <Page title={META_ROUTES['/ابزارهای-هوش-مصنوعی'].title} description={META_ROUTES['/ابزارهای-هوش-مصنوعی'].description} image={META_ROUTES['/ابزارهای-هوش-مصنوعی'].image} breadcrumb={[{ name: 'ابزارهای هوش مصنوعی', href: '/ابزارهای-هوش-مصنوعی' }]} jsonLd={faqJsonLd}>
-        <ContentPage kind="tools" title="ابزارهای هوش مصنوعی کاربان" description="ماشین‌حساب آنلاین حقوق و دستمزد، سنوات، بازنشستگی، هزینه استخدام، اضافه‌کاری و مالیات مطابق مقررات ۱۴۰۵." eyebrow="ابزارهای هوش مصنوعی" />
+      <Page
+        title={META_ROUTES['/ابزارهای-هوش-مصنوعی'].title}
+        description={META_ROUTES['/ابزارهای-هوش-مصنوعی'].description}
+        image={META_ROUTES['/ابزارهای-هوش-مصنوعی'].image}
+        breadcrumb={[{ name: 'ماشین‌حساب‌ها و ابزارها', href: '/ابزارهای-هوش-مصنوعی' }]}
+        jsonLd={faqJsonLd}
+        canonicalPath={isAlias ? '/ابزارهای-هوش-مصنوعی' : undefined}
+      >
+        <ContentPage kind="tools" title="ماشین‌حساب‌های حقوق، مالیات و کسب‌وکار کاربان" description="محاسبه آنلاین حقوق و دستمزد، مالیات حقوق، سنوات، عیدی، بیمه، اضافه‌کاری و هزینه استخدام مطابق تنظیمات سال ۱۴۰۵." eyebrow="ماشین‌حساب‌ها و ابزارهای کاربان" />
       </Page>
     );
   }
@@ -523,10 +535,50 @@ export default function App() {
     return (
       <Page title={META_ROUTES['/درباره-ما'].title} description={META_ROUTES['/درباره-ما'].description} breadcrumb={[{ name: 'درباره ما', href: '/درباره-ما' }]}>
         <section className="inner-page">
-          <div className="container narrow-content">
+          <div className="container narrow-content article-body">
             <span className="eyebrow">درباره ما</span>
             <h1>درباره کاربان</h1>
-            <p className="article-intro">کاربان پلتفرم هوشمند قرارداد و همراه حقوق کار است: بانک قرارداد تخصصی به تفکیک صنف، ماشین‌حساب‌های دقیق مطابق مقررات ۱۴۰۵، و دانشنامه کاربردی برای کارفرمایان، کارمندان و فریلنسرها. کاربان؛ از قرارداد تا آرامش.</p>
+            <p className="article-intro">
+              کاربان پلتفرم هوشمند مدیریت کسب‌وکار است؛ جایی که قرارداد، محاسبه حقوق و مالیات، دانشنامه قانون کار و درخواست‌های اداری کنار هم آمده‌اند تا کارفرمایان، کارمندان و فریلنسرها تصمیم‌های حقوقی و مالی‌شان را مطمئن‌تر بگیرند. کاربان؛ از قرارداد تا آرامش.
+            </p>
+
+            <h2>چه مسئله‌ای را حل می‌کنیم؟</h2>
+            <p>
+              بیشتر کسب‌وکارهای کوچک برای مسائل ساده حقوقی و مالی به منابع پراکنده و گاهی نادرست تکیه می‌کنند: نمونه قرارداد نامناسب از اینترنت، برآورد غلط از مالیات حقوق، یا اطلاع نداشتن از مهلت‌های قانونی. کاربان همین مسائل پرتکرار را به ابزارهای دقیق و محتوای مستند تبدیل کرده است؛ با استناد به مواد قانون کار، قانون تأمین اجتماعی و قانون مالیات‌های مستقیم، و به‌روزرسانی پارامترها مطابق مقررات هر سال.
+            </p>
+
+            <h2>برای چه کسانی ساخته شده‌ایم؟</h2>
+            <p>سه مسیر مشخص در کاربان پیش روی شماست:</p>
+            <ul>
+              <li><strong>کارفرما:</strong> بانک قرارداد تخصصی به تفکیک صنف، ماشین‌حساب هزینه استخدام و سنوات، چک‌لیست‌های استخدام و پایان همکاری.</li>
+              <li><strong>کارمند و کارگر:</strong> درک حقوق، مزایا، مرخصی، سنوات و عیدی با ماشین‌حساب‌های ساده و مقاله‌های استنادی.</li>
+              <li><strong>فریلنسر:</strong> قرارداد همکاری و پروژه، مالیات مشاغل و ارزش افزوده، و تسویه‌حساب شفاف با کارفرما.</li>
+            </ul>
+
+            <h2>اصول ما</h2>
+            <ul>
+              <li><strong>دقت:</strong> محاسبات بر اساس مواد قانونی و پارامترهای اعلام‌شده هر سال انجام می‌شود و مبنای هر عدد در صفحه ابزارها ذکر می‌گردد.</li>
+              <li><strong>سادگی:</strong> زبان فارسی روان و محاسبه‌های قدم‌به‌قدم، بدون اصطلاح‌های پیچیده و بی‌توضیح.</li>
+              <li><strong>شفافیت:</strong> قیمت‌ها و شرایط خدمات قبل از سفارش مشخص است؛ قوانین استفاده هم عمومی و قابل مطالعه است.</li>
+              <li><strong>به‌روزرسانی قانونی:</strong> پارامترهای حقوق و مالیات هر سال با ابلاغیه‌های جدید تطبیق داده می‌شود.</li>
+            </ul>
+
+            <h2>راه‌های ارتباطی</h2>
+            <div className="contact-card">
+              <p>تهران، خیابان کریمخان، خیابان سنایی، پلاک ۶۱، طبقه سوم</p>
+              <p>تلفن گویا: ۰۲۱-۸۸۳۴۲۶۷۹ — شنبه تا چهارشنبه ۹ تا ۱۷</p>
+              <p>hello@karbanapp.ir</p>
+            </div>
+
+            <div className="related-box">
+              <div>
+                <strong>شروع با کاربان</strong>
+                <div className="related-links">
+                  <a className="button" href="/قراردادها">۱۰۶ قرارداد آماده <ArrowLeft size={15} /></a>
+                  <a className="button" href="/ابزارهای-هوش-مصنوعی">مشاهده ماشین‌حساب‌ها <ArrowLeft size={15} /></a>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </Page>

@@ -3,7 +3,7 @@ import { ArrowLeft, Calculator, Clock, Coins, FileText, HeartHandshake, Scale, S
 import { contractCatalog, calculatorItems, CONTRACT_TYPES, INDUSTRIES } from '@/data/config';
 import { supabase } from '@/lib/supabase';
 import { applySEO } from '@/lib/seo';
-import { formatRial, toNumericValue } from '@/lib/format';
+import { formatHumanToman, formatRialNote, toNumericValue } from '@/lib/format';
 import routeMeta from '@/data/route-meta.json';
 import { categorySlug, KNOWLEDGE_CATEGORIES } from '@/lib/slug';
 import KarbanLoader from '@/components/KarbanLoader';
@@ -12,6 +12,15 @@ const SERVICES_META = (routeMeta.routes as Record<string, { title: string; descr
 
 const icons = [Scale, FileText, BriefcaseBusiness, Calculator, Sun, HeartHandshake];
 const toolIcons: Record<string, typeof Calculator> = { file: FileText, calculator: Calculator, sun: Sun, heart: HeartHandshake, briefcase: BriefcaseBusiness, scale: Scale, clock: Clock, chart: TrendingUp, coins: Coins };
+
+/* توضیح یکتای هر دسته دانشنامه — نباید بین دسته‌ها کپی شود */
+const CATEGORY_CARD_TEXT: Record<string, string> = {
+  'حقوقی و قانون کار': 'قرارداد کار، دوره آزمایشی، اضافه‌کاری، سنوات و تسویه‌حساب — مواد کلیدی قانون کار با مثال عملی.',
+  'مالیات': 'مهلت‌ها، نرخ‌ها و معافیت‌های مالیات حقوق، مشاغل و ارزش افزوده به زبان ساده.',
+  'حسابداری': 'اسناد قابل‌قبول، کنترل‌های پایه و مستندسازی درست برای پرونده مالیاتی قابل دفاع.',
+  'منابع انسانی': 'هزینه واقعی استخدام، آیین‌نامه انضباطی، محرمانگی و راه‌های نگهداشت نیرو.',
+  'مدیریت': 'تصمیم‌های پرتکرار مدیریتی — از نوع همکاری و قرارداد تا سلامت کسب‌وکار — با نگاه حقوقی و مالی.',
+};
 
 type Props = { kind: 'knowledge' | 'contracts' | 'tools' | 'simple'; title: string; description: string; eyebrow?: string };
 type Service = { id: string; title: string; price: string; description: string; domain: 'financial' | 'labor'; unit: string; featured: boolean; kind: string | null; discount_percent?: number | null };
@@ -26,12 +35,14 @@ type ContractItem = {
   body?: string;
 };
 
-const priceText = (value: string, discountPercent?: number | null) => {
+type PriceView = { final: string; rial: string; original?: string };
+
+const priceText = (value: string, discountPercent?: number | null): PriceView | string => {
   const base = toNumericValue(value);
   if (!base) return value;
-  if (!discountPercent || discountPercent <= 0) return formatRial(base);
+  if (!discountPercent || discountPercent <= 0) return { final: formatHumanToman(base), rial: formatRialNote(base) };
   const discounted = Math.max(0, Math.round(base * (1 - discountPercent / 100)));
-  return { base: formatRial(base), discounted: formatRial(discounted) };
+  return { final: formatHumanToman(discounted), rial: formatRialNote(discounted), original: formatHumanToman(base) };
 };
 
 export default function ContentPage({ kind, title, description, eyebrow = 'کاربان' }: Props) {
@@ -108,7 +119,7 @@ export default function ContentPage({ kind, title, description, eyebrow = 'کا�
                 <a href={`/دانشنامه/${categorySlug(item)}`} className="category-card" key={item}>
                   <Icon />
                   <h2>{item}</h2>
-                  <p>راهنماها و مقاله‌های کاربردی برای تصمیم‌های مطمئن‌تر.</p>
+                  <p>{CATEGORY_CARD_TEXT[item] || 'راهنماها و مقاله‌های کاربردی برای تصمیم‌های مطمئن‌تر.'}</p>
                   <ArrowLeft size={16} />
                 </a>
               );
@@ -281,8 +292,9 @@ export function ServicesPage() {
     }
     return (
       <div className="service-price-group">
-        <del>{result.base}</del>
-        <strong>{result.discounted}</strong>
+        <strong>{result.final}</strong>
+        {result.original && <del>{result.original}</del>}
+        <small>{result.rial}</small>
       </div>
     );
   };
@@ -292,12 +304,12 @@ export function ServicesPage() {
     return (
       <a className={`plan-card plan-link ${plan.featured ? 'plan-featured' : ''}`} href={`/سفارش/${plan.id}`} key={plan.id}>
         {plan.featured && <span className="plan-badge">پیشنهاد کاربان</span>}
-        {discounted > 0 && <span className="discount-ribbon">تخفیف ویژه</span>}
+        {discounted > 0 && <span className="discount-ribbon">قیمت فعلی</span>}
         <h2>{plan.title}</h2>
         <p>{plan.description}</p>
         {renderPrice(plan.price, discounted)}
         <small>{plan.unit}</small>
-        <span className="plan-cta">ثبت سفارش <ArrowLeft size={15} /></span>
+        <span className="plan-cta">{plan.kind ? 'درخواست تنظیم قرارداد' : 'ثبت درخواست مشاوره'} <ArrowLeft size={15} /></span>
       </a>
     );
   };
@@ -318,7 +330,7 @@ export function ServicesPage() {
               <span className="plan-badge">تازه در کاربان</span>
               <h2>حسابداری هوشمند کاربان — فاکتور رسمی مطابق قوانین مالیاتی</h2>
               <p>صدور فاکتور رسمی با ساختار صورتحساب الکترونیکی مودیان، دفتر روزنامه و کل خودکار، گزارش ارزش افزوده و معاملات فصلی ماده ۱۶۹، لوگو و امضای اختصاصی شرکت. نسخه آزمایشی ۱۴ روزه رایگان.</p>
-              <span className="plan-cta">شروع رایگان / مشاهده پلن‌ها <ArrowLeft size={15} /></span>
+              <span className="plan-cta">شروع حسابداری آزمایشی <ArrowLeft size={15} /></span>
             </a>
           </div>
         </section>

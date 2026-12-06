@@ -19,6 +19,8 @@ type Props = {
   jsonLd?: JsonLd;
   noindex?: boolean;
   image?: string;
+  /** فقط برای مسیرهای alias — canonical روی مسیر اصلی می‌ماند تا محتوای تکراری ایندکس نشود */
+  canonicalPath?: string;
 };
 
 /* نرمال‌سازی آیتم‌های breadcrumb به Crumb با href قطعی */
@@ -32,7 +34,7 @@ function toCrumbs(trail: (string | Crumb)[], pathname: string): Crumb[] {
   });
 }
 
-export default function Layout({ children, title, description, breadcrumb, jsonLd, noindex, image }: Props) {
+export default function Layout({ children, title, description, breadcrumb, jsonLd, noindex, image, canonicalPath }: Props) {
   /* مسیر decode‌شده — window.location.pathname انکد‌شده است و encodeURI مجدد در
      applySEO آن را %25… می‌کرد (canonical دوبار-انکد = ناسازگار با prerender و sitemap) */
   let decodedPath = window.location.pathname;
@@ -55,7 +57,7 @@ export default function Layout({ children, title, description, breadcrumb, jsonL
       ? [...(Array.isArray(jsonLd) ? jsonLd : [jsonLd]), crumbJsonLd]
       : crumbJsonLd || jsonLd;
 
-  useSEO({ title, description, path, image, jsonLd: effectiveJsonLd, noindex });
+  useSEO({ title, description, path: canonicalPath || path, image, jsonLd: effectiveJsonLd, noindex });
 
   return (
     <>

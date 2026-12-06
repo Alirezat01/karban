@@ -144,7 +144,7 @@ Rate limit: **1,000 requests/day per key** by default.
 | `ci` (GH Actions) | every push & pull request | typecheck, lint, site build + output verification, mobile typecheck & tests |
 | `acc-audit` (GH Actions) | twice weekly (Sat & Wed 03:00 UTC) | Full automated audit of the live accounting system → Persian `audit-report.md`; the job turns **red on critical findings** |
 | `acc-test` (GH Actions) | twice weekly (Sat & Wed 04:00 UTC) | Runs the 21 live accounting E2E suites from a clean GitHub runner; the job turns **red when any suite fails** |
-| `content-weekly` (GH Actions) | 3×/week (Sat, Mon & Fri 06:00 UTC) | AI content engine — generates articles & contract content |
+| `content-weekly` (GH Actions) | 3×/week (Sat, Mon & Wed 05:30 UTC = 09:00 Tehran) | AI content engine — generates articles & contract content |
 | `content-retry` (GH Actions) | daily 13:00 UTC | Retries failed content generation (was every 3 hours) |
 | `health-check` (GH Actions) | weekly (Sun 05:00 UTC) | End-to-end platform health check; the job turns **red when core services are down** |
 | `/api/acc-audit` (Vercel cron) | daily 04:00 | Server-side audit trigger |
@@ -354,7 +354,7 @@ The project is in early development; bug reports and suggestions are welcome via
 
 | | |
 | --- | --- |
-| 📄 بانک قرارداد | **۲۳ نوع قرارداد × ۶۴ صنف ← ۱٬۴۷۲ نسخه‌ی تخصصی** (بیش از ۹۰ نمونه‌ی آماده) |
+| 📄 بانک قرارداد | **۲۳ نوع قرارداد × ۶۴ صنف ← ۱٬۴۷۲ نسخه‌ی تخصصی** (۱۰۶ نمونه‌ی آماده) |
 | 🧮 ماشین‌حساب‌ها | **۱۳ ماشین‌حساب** حقوق، مالیات و بازنشستگی بر اساس نرخ‌های ۱۴۰۵ — هرکدام با استناد قانونی |
 | 📊 ماژول‌های حسابداری | **۳۵ ماژول اختصاصی** — یک سیستم حسابداری دوبل کامل |
 | 🤖 سرویس‌های AI | **۷ سرویس Gemini** (تحلیل، چت، OCR، رادار، لایحه، صوت، محتوا) |
@@ -369,7 +369,7 @@ The project is in early development; bug reports and suggestions are welcome via
 
 ### 🌐 ۱. وب‌سایت کاربان ([karbanapp.ir](https://karbanapp.ir))
 
-- **📄 بانک قراردادها** — ۲۳ نوع قرارداد (کار، همکاری، پیمانکاری، محرمانگی، عدم رقابت، فرانچایز، وکالت، …) در **۶۴ صنف** (پزشکان، برنامه‌نویسان، رستوران‌ها، ساختمان، فروشگاه آنلاین، وکلا، …) که به‌صورت پویا **۱٬۴۷۲ نسخه‌ی تخصصی** می‌سازند؛ به‌همراه بیش از ۹۰ نمونه‌ی آماده با دانلود رایگان.
+- **📄 بانک قراردادها** — ۲۳ نوع قرارداد (کار، همکاری، پیمانکاری، محرمانگی، عدم رقابت، فرانچایز، وکالت، …) در **۶۴ صنف** (پزشکان، برنامه‌نویسان، رستوران‌ها، ساختمان، فروشگاه آنلاین، وکلا، …) که به‌صورت پویا **۱٬۴۷۲ نسخه‌ی تخصصی** می‌سازند؛ به‌همراه ۱۰۶ نمونه‌ی آماده با دانلود رایگان.
 - **🛠 ساخت قرارداد هوشمند** — با چند پرسش، قرارداد متناسب با نقش و صنف کاربر تولید می‌شود.
 - **🧮 ۱۳ ماشین‌حساب حقوق و مالیات** — محاسبه‌ی حقوق و دستمزد ۱۴۰۵، مالیات مشاغل (پلکانی ماده ۱۳۱)، مالیات حقوق، ارزش افزوده ۱۰٪ (از پایه یا از داخل فاکتور)، اضافه‌کاری، عیدی و پاداش، سنوات پایان خدمت، بیمه تأمین اجتماعی (سهم ۷٪ کارگر و ۲۳٪ کارفرما)، بازنشستگی، مرخصی، تسویه‌ی پایان همکاری، هزینه‌ی واقعی استخدام و هزینه‌ی ثبت شرکت و برند. هر ماشین‌حساب **ماده‌های قانونی مبنای محاسبه** را نمایش می‌دهد.
 - **🤝 تست سلامت کسب‌وکار** — ۱۶ سؤال تشخیصی در چهار محور قراردادها، حقوق و بیمه، مالی و مالیات، و عملیات؛ با گیج نمره و پیشنهادهای بهبود.
@@ -442,7 +442,7 @@ The project is in early development; bug reports and suggestions are welcome via
 | `ci` (GitHub Actions) | هر push و هر pull request | بررسی تایپ، lint، ساخت سایت + صحت خروجی، تایپ و تست موبایل |
 | `acc-audit` (GitHub Actions) | هفته‌ای دو بار (شنبه و چهارشنبه ۰۳:۰۰ UTC) | حسابرسی خودکار کامل سیستم حسابداری زنده ← گزارش فارسی `audit-report.md`؛ با یافتهٔ بحرانی کار **قرمز** می‌شود |
 | `acc-test` (GitHub Actions) | هفته‌ای دو بار (شنبه و چهارشنبه ۰۴:۰۰ UTC) | اجرای ۲۱ سوئیت تست حسابداری از روی رانر تمیز GitHub؛ با شکست هر سوئیت کار **قرمز** می‌شود |
-| `content-weekly` (GitHub Actions) | ۳ بار در هفته (شنبه، دوشنبه، جمعه ۰۶:۰۰ UTC) | موتور تولید محتوای AI — مقاله و قرارداد |
+| `content-weekly` (GitHub Actions) | ۳ بار در هفته (شنبه، دوشنبه، چهارشنبه ۰۵:۳۰ UTC = ۰۹:۰۰ تهران) | موتور تولید محتوای AI — مقاله و قرارداد |
 | `content-retry` (GitHub Actions) | روزانه ۱۳:۰۰ UTC | تلاش مجدد برای تولید محتوای ناموفق (قبلاً هر ۳ ساعت) |
 | `health-check` (GitHub Actions) | هفتگی (یکشنبه ۰۵:۰۰ UTC) | بررسی سلامت کامل پلتفرم؛ با خرابی سرویس‌های اصلی کار **قرمز** می‌شود |
 | `/api/acc-audit` (کرون Vercel) | روزانه ۰۴:۰۰ | تریگر حسابرسی سمت سرور |

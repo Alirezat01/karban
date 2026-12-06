@@ -28,3 +28,37 @@ export const normalizeDigits = (value: string) =>
     .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
     .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
 
+
+/* ───────────── تومان — نمایش فروش و قیمت‌ها ───────────── */
+
+/** تبدیل ریال به تومان (۱ تومان = ۱۰ ریال) */
+export const rialToToman = (value: number | string): number => {
+  const rial = toNumericValue(typeof value === 'number' ? String(value) : value);
+  return Math.round(rial / 10);
+};
+
+/** «۲۹۰٬۰۰۰ تومان» — نمایش دقیق تومانی */
+export const formatToman = (tomanValue: number | string): string => `${formatFaNumber(tomanValue)} تومان`;
+
+/**
+ * نمایش خوانا: مبالغ بزرگ با واحد میلیون/هزار تومان.
+ *   ۲۹۰٬۰۰۰ تومان  → «۲۹۰ هزار تومان»
+ *   ۲٬۹۰۰٬۰۰۰ تومان → «۲٫۹ میلیون تومان»
+ * زیر یک میلیون تومان، عدد دقیق نمایش داده می‌شود.
+ */
+export const formatHumanToman = (rialValue: number | string): string => {
+  const toman = rialToToman(rialValue);
+  if (toman >= 1_000_000) {
+    const millions = toman / 1_000_000;
+    const rounded = Math.round(millions * 10) / 10;
+    return `${formatFaNumber(rounded)} میلیون تومان`;
+  }
+  if (toman >= 10_000) {
+    const thousands = Math.round(toman / 1_000);
+    return `${formatFaNumber(thousands)} هزار تومان`;
+  }
+  return formatToman(toman);
+};
+
+/** معادل ریالی برای نمایش ثانویه (زیر قیمت تومانی) */
+export const formatRialNote = (rialValue: number | string): string => `معادل ${formatFaNumber(rialValue)} ریال`;

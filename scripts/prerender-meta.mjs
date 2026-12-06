@@ -126,11 +126,11 @@ function breadcrumbHtml(pairs) {
 }
 
 const NAV_LINKS = [
-  ['/', 'خانه'], ['/قراردادها', 'قراردادها'], ['/ابزارهای-هوش-مصنوعی', 'ابزارهای هوش مصنوعی'],
+  ['/', 'خانه'], ['/قراردادها', 'قراردادها'], ['/ابزارهای-هوش-مصنوعی', 'ماشین‌حساب‌ها و ابزارها'],
   ['/دانشنامه', 'دانشنامه'], ['/درخواست‌های-اداری', 'درخواست‌های اداری'], ['/چک-لیست‌ها', 'چک‌لیست‌های طلایی'], ['/خدمات', 'خدمات'], ['/تماس-با-ما', 'تماس با ما'],
 ];
 const FOOTER_LINKS = [
-  ['/دانشنامه', 'دانشنامه'], ['/قراردادها', 'قراردادها'], ['/خدمات', 'خدمات'], ['/ابزارهای-هوش-مصنوعی', 'ابزارهای هوش مصنوعی'],
+  ['/دانشنامه', 'دانشنامه'], ['/قراردادها', 'قراردادها'], ['/خدمات', 'خدمات'], ['/ابزارهای-هوش-مصنوعی', 'ماشین‌حساب‌ها و ابزارها'],
   ['/درخواست‌های-اداری', 'درخواست‌های اداری'], ['/چک-لیست‌ها', 'چک‌لیست‌های طلایی'], ['/کتابخانه-قوانین', 'کتابخانه قوانین'], ['/درباره-ما', 'درباره ما'], ['/تماس-با-ما', 'تماس با ما'],
   ['/قوانین', 'قوانین و شرایط'], ['/حریم-خصوصی', 'حریم خصوصی'],
 ];
@@ -286,7 +286,7 @@ const LAW_INTRO = {
   'آیین‌نامه‌ها': 'بخشنامه‌ها و آیین‌نامه‌های اجرایی: بن و مسکن، عیدی، حق بیمه، ساعت کار و ایمنی.',
 };
 const ARTICLE_FALLBACK_LINKS = [
-  { href: '/ابزارهای-هوش-مصنوعی', label: 'ابزارهای هوش مصنوعی کاربان' },
+  { href: '/ابزارهای-هوش-مصنوعی', label: 'ماشین‌حساب‌ها و ابزارهای کاربان' },
   { href: '/قراردادها', label: 'بانک قراردادها' },
   { href: '/خدمات', label: 'خدمات تخصصی' },
 ];
@@ -320,7 +320,7 @@ const calcLinksOf = (key) => calcSeo[key]?.links || [];
 function calcInner(calc) {
   const key = calc.key;
   const seo = calcSeo[key];
-  if (!seo) return `${pageOpen('ابزارهای هوش مصنوعی · قانون کار ۱۴۰۵')}<h1>${esc(display(calc.title))}</h1><p class="lead">${esc(calc.description)}</p>${relatedBox('صفحات مرتبط', calcLinksOf(key))}${pageClose()}`;
+  if (!seo) return `${pageOpen('ماشین‌حساب‌های کاربان · قانون کار ۱۴۰۵')}<h1>${esc(display(calc.title))}</h1><p class="lead">${esc(calc.description)}</p>${relatedBox('صفحات مرتبط', calcLinksOf(key))}${pageClose()}`;
   const parts = [];
   parts.push(`<h1>${esc(display(calc.title))}</h1>`);
   parts.push(`<p class="lead">${esc(calc.description)}</p>`);
@@ -330,7 +330,7 @@ function calcInner(calc) {
   parts.push(`<div class="legal-box"><h2>مبنای قانونی</h2><ul>${seo.laws.map((n) => `<li>${inline(n)}</li>`).join('')}</ul><p class="muted-note">پارامترها مطابق مقررات ۱۴۰۵ است و با هر مصوبه جدید به‌روزرسانی می‌شود.</p></div>`);
   parts.push(`<div class="faq-section"><h2>پرسش‌های پرتکرار</h2>${seo.faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${inline(a)}</p></details>`).join('')}</div>`);
   parts.push(relatedBox('لینک‌های مرتبط', seo.links));
-  return `${pageOpen('ابزارهای هوش مصنوعی · قانون کار ۱۴۰۵')}${parts.join('')}${pageClose()}`;
+  return `${pageOpen('ماشین‌حساب‌های کاربان · قانون کار ۱۴۰۵')}${parts.join('')}${pageClose()}`;
 }
 
 /* main */
@@ -373,27 +373,27 @@ async function main() {
     const seo = calcSeo[key];
     const ld = [
       webAppLd(calc.title, calc.description, calc.path),
-      breadcrumbLd([{ name: 'خانه', href: '/' }, { name: 'ابزارهای هوش مصنوعی', href: '/ابزارهای-هوش-مصنوعی' }, { name: display(calc.title), path: calc.path }]),
+      breadcrumbLd([{ name: 'خانه', href: '/' }, { name: 'ماشین‌حساب‌ها و ابزارها', href: '/ابزارهای-هوش-مصنوعی' }, { name: display(calc.title), path: calc.path }]),
       ...(seo?.faqs?.length ? [faqLd(seo.faqs)] : []),
     ];
-    await write(calc.path, transformHtml(template, { title: calc.title, description: calc.description, image: ogFor('/ابزارهای-هوش-مصنوعی'), path: calc.path, jsonLd: ld, inner: shell(calc.path, [{ name: 'ابزارهای هوش مصنوعی', href: '/ابزارهای-هوش-مصنوعی' }, { name: display(calc.title), path: calc.path }]) + calcInner(calc) }));
+    await write(calc.path, transformHtml(template, { title: calc.title, description: calc.description, image: ogFor('/ابزارهای-هوش-مصنوعی'), path: calc.path, jsonLd: ld, inner: shell(calc.path, [{ name: 'ماشین‌حساب‌ها و ابزارها', href: '/ابزارهای-هوش-مصنوعی' }, { name: display(calc.title), path: calc.path }]) + calcInner(calc) }));
   }
   for (const t of EXTRA_TOOLS) {
     const inner =
-      `${shell(t.path, [{ name: 'ابزارهای هوش مصنوعی', href: '/ابزارهای-هوش-مصنوعی' }, { name: display(t.title), path: t.path }])}` +
-      `${pageOpen('ابزارهای هوش مصنوعی')}<h1>${esc(display(t.title))}</h1><p class="lead">${esc(t.description)}</p>` +
+      `${shell(t.path, [{ name: 'ماشین‌حساب‌ها و ابزارها', href: '/ابزارهای-هوش-مصنوعی' }, { name: display(t.title), path: t.path }])}` +
+      `${pageOpen('ماشین‌حساب‌ها و ابزارها')}<h1>${esc(display(t.title))}</h1><p class="lead">${esc(t.description)}</p>` +
       relatedBox('صفحات مرتبط', [{ href: '/ابزارهای-هوش-مصنوعی', label: 'همه ابزارها' }, { href: '/قراردادها', label: 'بانک قراردادها' }, { href: '/دانشنامه', label: 'دانشنامه' }]) +
       `${pageClose()}`;
-    await write(t.path, transformHtml(template, { title: t.title, description: t.description, image: ogFor('/ابزارهای-هوش-مصنوعی'), path: t.path, jsonLd: [breadcrumbLd([{ name: 'خانه', href: '/' }, { name: 'ابزارهای هوش مصنوعی', href: '/ابزارهای-هوش-مصنوعی' }, { name: display(t.title), path: t.path }])], inner }));
+    await write(t.path, transformHtml(template, { title: t.title, description: t.description, image: ogFor('/ابزارهای-هوش-مصنوعی'), path: t.path, jsonLd: [breadcrumbLd([{ name: 'خانه', href: '/' }, { name: 'ماشین‌حساب‌ها و ابزارها', href: '/ابزارهای-هوش-مصنوعی' }, { name: display(t.title), path: t.path }])], inner }));
   }
 
   /* 3) tools hub — visible FAQ mirrors faqJsonLd in App.tsx */
   {
     const inner =
-      `${shell('/ابزارهای-هوش-مصنوعی', [{ name: 'ابزارهای هوش مصنوعی', path: '/ابزارهای-هوش-مصنوعی' }])}` +
-      `${pageOpen('ابزارهای هوش مصنوعی', false)}` +
-      `<h1>ابزارهای هوش مصنوعی کاربان</h1>` +
-      `<p class="lead">ماشین‌حساب آنلاین حقوق و دستمزد، سنوات، بازنشستگی، هزینه استخدام، اضافه‌کاری و مالیات مطابق مقررات ۱۴۰۵.</p>` +
+      `${shell('/ابزارهای-هوش-مصنوعی', [{ name: 'ماشین‌حساب‌ها و ابزارها', path: '/ابزارهای-هوش-مصنوعی' }])}` +
+      `${pageOpen('ماشین‌حساب‌ها و ابزارها', false)}` +
+      `<h1>ماشین‌حساب‌های حقوق، مالیات و کسب‌وکار کاربان</h1>` +
+      `<p class="lead">محاسبه آنلاین حقوق و دستمزد، مالیات حقوق، سنوات، عیدی، بیمه، اضافه‌کاری و هزینه استخدام مطابق تنظیمات سال ۱۴۰۵.</p>` +
       `<div class="tool-grid">` +
       [...CALCULATORS, ...EXTRA_TOOLS].map((t) => `<a class="tool-card" href="${url(t.path)}"><h3>${esc(t.title)}</h3><p>${esc(t.description)}</p><span>ورود به ابزار ←</span></a>`).join('') +
       `</div>` +
@@ -404,7 +404,7 @@ async function main() {
       description: META_ROUTES['/ابزارهای-هوش-مصنوعی'].description,
       image: META_ROUTES['/ابزارهای-هوش-مصنوعی'].image,
       path: '/ابزارهای-هوش-مصنوعی',
-      jsonLd: [faqLd(TOOLS_FAQS), breadcrumbLd([{ name: 'خانه', href: '/' }, { name: 'ابزارهای هوش مصنوعی', path: '/ابزارهای-هوش-مصنوعی' }])],
+      jsonLd: [faqLd(TOOLS_FAQS), breadcrumbLd([{ name: 'خانه', href: '/' }, { name: 'ماشین‌حساب‌ها و ابزارها', path: '/ابزارهای-هوش-مصنوعی' }])],
       inner,
     }));
   }
@@ -596,17 +596,29 @@ async function main() {
     ];
     const card = (s) => {
       const d = s.discount_percent || 0;
-      const base = String(s.price || '');
-      const priceHtml = d > 0
-        ? `<del>${esc(base)}</del> <strong>${esc(base)}</strong>`
-        : `<strong>${esc(base)}</strong>`;
-      return `<a class="plan-card plan-link ${s.featured ? 'plan-featured' : ''}" href="${url(`/سفارش/${s.id}`)}"><h2>${esc(s.title)}</h2><p>${esc(s.description || '')}</p>${priceHtml}<small>${esc(s.unit || '')}</small><span class="plan-cta">ثبت سفارش ←</span></a>`;
+      /* نمایش قیمت هماهنگ با React: تومان خوانا + معادل ریال ثانویه (مبلغ خام ریال می‌ماند) */
+      const fa = (n) => new Intl.NumberFormat('fa-IR').format(Math.round(n));
+      const humanToman = (rial) => {
+        const t = Math.round(rial / 10);
+        if (t >= 1000000) return `${fa(Math.round((t / 1000000) * 10) / 10)} میلیون تومان`;
+        if (t >= 10000) return `${fa(Math.round(t / 1000))} هزار تومان`;
+        return `${fa(t)} تومان`;
+      };
+      const baseNum = Number(String(s.price || '').replace(/[^\d.-]/g, '')) || 0;
+      let priceHtml = `<strong>${esc(humanToman(baseNum))}</strong> <small>معادل ${esc(fa(baseNum))} ریال</small>`;
+      if (d > 0 && baseNum > 0) {
+        const discounted = Math.max(0, Math.round(baseNum * (1 - d / 100)));
+        priceHtml = `<strong>${esc(humanToman(discounted))}</strong> <del>${esc(humanToman(baseNum))}</del> <small>معادل ${esc(fa(discounted))} ریال</small>`;
+      }
+      const ribbon = d > 0 ? '<span class="discount-ribbon">قیمت فعلی</span>' : '';
+      const cta = s.kind ? 'درخواست تنظیم قرارداد ←' : 'ثبت درخواست مشاوره ←';
+      return `<a class="plan-card plan-link ${s.featured ? 'plan-featured' : ''}" href="${url(`/سفارش/${s.id}`)}">${ribbon}<h2>${esc(s.title)}</h2><p>${esc(s.description || '')}</p>${priceHtml}<small>${esc(s.unit || '')}</small><span class="plan-cta">${cta}</span></a>`;
     };
     const inner =
       `${shell('/خدمات', [{ name: 'خدمات', path: '/خدمات' }])}` +
       `${pageOpen('خدمات تخصصی کاربان', false)}` +
       `<div class="narrow-content"><h1>خدمات قراردادی و تخصصی</h1><p class="lead">روی هر خدمت بزنید تا توضیح کامل را ببینید و همان‌جا سفارش بدهید.</p></div>` +
-      `<section><h2>نرم‌افزار حسابداری هوشمند کاربان</h2><div class="plans-grid"><a class="plan-card plan-featured" href="${url('/حسابداری')}"><span class="plan-badge">تازه در کاربان</span><h2>حسابداری هوشمند کاربان — فاکتور رسمی مطابق قوانین مالیاتی</h2><p>صدور فاکتور رسمی با ساختار صورتحساب الکترونیکی مودیان، دفترخانه خودکار، گزارش ارزش افزوده و معاملات فصلی ماده ۱۶۹، لوگو و امضای اختصاصی شرکت. نسخه آزمایشی ۱۴ روزه رایگان.</p><span class="plan-cta">شروع رایگان / مشاهده پلن‌ها ←</span></a></div></section>` +
+      `<section><h2>نرم‌افزار حسابداری هوشمند کاربان</h2><div class="plans-grid"><a class="plan-card plan-featured" href="${url('/حسابداری')}"><span class="plan-badge">تازه در کاربان</span><h2>حسابداری هوشمند کاربان — فاکتور رسمی مطابق قوانین مالیاتی</h2><p>صدور فاکتور رسمی با ساختار صورتحساب الکترونیکی مودیان، دفترخانه خودکار، گزارش ارزش افزوده و معاملات فصلی ماده ۱۶۹، لوگو و امضای اختصاصی شرکت. نسخه آزمایشی ۱۴ روزه رایگان.</p><span class="plan-cta">شروع حسابداری آزمایشی ←</span></a></div></section>` +
       groups.filter(([, items]) => items.length).map(([t, items]) => `<section><h2>${esc(t)}</h2><div class="plans-grid">${items.map(card).join('')}</div></section>`).join('') +
       `<div class="guarantee"><span><strong>پیش از هر سفارش،</strong> قوانین و شرایط کاربان را در صفحه «قوانین» بخوانید؛ شفافیت، اصل اول ماست.</span></div>` +
       relatedBox('صفحات مرتبط', [

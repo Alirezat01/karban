@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { notifyTelegram } from '@/lib/acc/telegram';
 import { fetchAccConfig, DEFAULT_ACC_CONFIG, type AccConfig } from '@/lib/acc/config';
 import { formatMoney } from '@/lib/acc/money';
+import { formatHumanToman, formatRialNote } from '@/lib/format';
 import { toFaDigits } from '@/lib/acc/jalali';
 import { PRO_FEATURES } from '@/lib/acc/plan';
 import { isIranianMobile } from '@/lib/validation';
@@ -31,12 +32,12 @@ function buildPlans(cfg: AccConfig) {
       key: 'trial', name: 'نسخه معمولی (آزمایشی)', price: 'رایگان', note: `${toFaDigits(cfg.trial_days)} روز کامل — بدون نیاز به کارت`,
       items: [
         '۱ کسب‌وکار', `تا ${formatMoney(cfg.trial_invoice_limit)} صورتحساب رسمی`, 'فاکتور رسمی استاندارد مالیاتی',
-        'مشتریان، کالا/خدمات، بانک و صندوق', 'ثبت هزینه‌های روزانه', '۱۷ امکان پیشرفته خاموش',
+        'مشتریان، کالا/خدمات، بانک و صندوق', 'ثبت هزینه‌های روزانه', `${toFaDigits(PRO_FEATURES.length)} امکان پیشرفته خاموش`,
       ],
       cta: 'شروع رایگان', href: '/حسابداری/پنل', featured: false,
     },
     {
-      key: 'monthly', name: 'اشتراک ماهانه', price: formatMoney(cfg.price_monthly), note: 'ریال در ماه — نسخه پیشرفته',
+      key: 'monthly', name: 'اشتراک ماهانه', price: formatHumanToman(cfg.price_monthly), note: `${formatRialNote(cfg.price_monthly)} در ماه — نسخه پیشرفته`,
       items: [
         `${formatMoney(cfg.business_limit_monthly)} کسب‌وکار`, 'صورتحساب نامحدود + خرید و برگشت', 'دفترخانه، تراز چهارستونی و سود و زیان',
         'گزارش ارزش افزوده و معاملات فصلی + CSV', 'خروجی اکسل، ورد و PDF', 'دفتر چک‌ها، انبار و یادآوری‌ها',
@@ -45,7 +46,7 @@ function buildPlans(cfg: AccConfig) {
       cta: 'خرید اشتراک ماهانه', featured: true,
     },
     {
-      key: 'yearly', name: 'اشتراک سالانه', price: formatMoney(cfg.price_yearly), note: 'ریال در سال — ۲ ماه هدیه',
+      key: 'yearly', name: 'اشتراک سالانه', price: formatHumanToman(cfg.price_yearly), note: `${formatRialNote(cfg.price_yearly)} در سال — ۲ ماه هدیه`,
       items: [
         `${formatMoney(cfg.business_limit_yearly)} کسب‌وکار`, 'همه امکانات پلن ماهانه', 'اولویت پشتیبانی', 'قیمت ثابت تا پایان دوره',
         'آماده‌سازی اتصال به سامانه مودیان', 'مشاوره راه‌اندازی اولیه',

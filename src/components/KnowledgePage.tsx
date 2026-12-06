@@ -207,7 +207,7 @@ export function ArticleViewPage({ articleId }: { articleId: string }) {
   const modified = article.updated_at || article.created_at || null;
 
   const links = articleRelatedMap[article.category] || [
-    { href: '/ابزارهای-هوش-مصنوعی', label: 'ابزارهای هوش مصنوعی کاربان' },
+    { href: '/ابزارهای-هوش-مصنوعی', label: 'ماشین‌حساب‌ها و ابزارهای کاربان' },
     { href: '/قراردادها', label: 'بانک قراردادها' },
     { href: '/خدمات', label: 'خدمات تخصصی' },
   ];
