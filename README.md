@@ -62,7 +62,7 @@ The whole platform is built **RTL-first in Persian**, follows Iranian labor law 
 | 🤖 AI services | **7 Gemini-powered endpoints** (analyze, chat, OCR, radar, defense, voice, content) |
 | ✅ Quality | **21 live E2E accounting test suites** · automated audit with **56 checks** |
 | 🔌 Public API | **REST API v1** with API keys and per-key rate limiting |
-| ⚙️ Automation | **5 GitHub Actions workflows** + 2 Vercel cron jobs |
+| ⚙️ Automation | **6 GitHub Actions workflows** + 2 Vercel cron jobs |
 | 🔐 Security | RLS policies, RPC-only journal writes, CSP/HSTS headers, hashed API keys |
 
 ---
@@ -110,7 +110,7 @@ A complete **double-entry accounting system** for Iranian SMEs, implemented as 3
 
 ### 📱 4. The Karban Mobile Super App ([karbanapp.ir/app](https://karbanapp.ir/app))
 
-- Full **accounting suite** on mobile, synced with the same Supabase backend.
+- Full **accounting suite** on mobile — offline-first with local storage; connecting to the same Supabase backend is optional and manual.
 - 🔐 **Biometric lock** (fingerprint/Face) on top of authentication.
 - 📷 **Sayadi cheque & invoice QR/OCR scanner** using the phone camera (jsQR + Gemini).
 - 🛡 **Tax-defense letter writer** (Art. 244) right from the phone.
@@ -120,7 +120,7 @@ A complete **double-entry accounting system** for Iranian SMEs, implemented as 3
 - 🗓 **Tax & insurance calendar** — VAT return, payroll insurance list, income declaration deadlines.
 - ✍️ **Digital signature canvas** → signed contract PDF export (jsPDF / pdf-lib).
 - 🎙 **Voice assistant**, print preview, subscription management (**10-day free trial → monthly / yearly / founder VIP**).
-- Persian-optimized inputs, RTL UI, motion animations, PWA install + **Android APK built by GitHub Actions**.
+- Persian-optimized inputs, RTL UI, motion animations, PWA install + Capacitor Android app (APK is built manually — there is no active CI for it).
 
 ### 🔌 5. Public REST API v1
 
@@ -141,13 +141,14 @@ Rate limit: **1,000 requests/day per key** by default.
 
 | Workflow / Cron | Schedule | Purpose |
 | --- | --- | --- |
-| `acc-audit` (GH Actions) | daily | Full automated audit of the live accounting system → Persian `audit-report.md` |
-| `acc-test` (GH Actions) | scheduled | Runs the 21 live accounting E2E suites from a clean GitHub runner |
-| `content-weekly` (GH Actions) | 3×/week | AI content engine — generates articles & contract content |
-| `content-retry` (GH Actions) | every 3h | Retries failed content generation |
-| `health-check` (GH Actions) | weekly | End-to-end platform health check |
+| `ci` (GH Actions) | every push & pull request | typecheck, lint, site build + output verification, mobile typecheck & tests |
+| `acc-audit` (GH Actions) | twice weekly (Sat & Wed 03:00 UTC) | Full automated audit of the live accounting system → Persian `audit-report.md`; the job turns **red on critical findings** |
+| `acc-test` (GH Actions) | twice weekly (Sat & Wed 04:00 UTC) | Runs the 21 live accounting E2E suites from a clean GitHub runner; the job turns **red when any suite fails** |
+| `content-weekly` (GH Actions) | 3×/week (Sat, Mon & Fri 06:00 UTC) | AI content engine — generates articles & contract content |
+| `content-retry` (GH Actions) | daily 13:00 UTC | Retries failed content generation (was every 3 hours) |
+| `health-check` (GH Actions) | weekly (Sun 05:00 UTC) | End-to-end platform health check; the job turns **red when core services are down** |
 | `/api/acc-audit` (Vercel cron) | daily 04:00 | Server-side audit trigger |
-| `/api/cron-reminders` (Vercel cron) | daily 04:00 | Deadline reminders → users (Telegram/email) |
+| `/api/cron-reminders` (Vercel cron) | daily 04:00 | Deadline reminders → users (Telegram/email); auth is now fail-closed without `CRON_SECRET` |
 
 ### 🔐 7. Security
 
@@ -266,7 +267,7 @@ npm run dev            # web preview
 npm test               # Vitest suites
 ```
 
-The Android APK is built automatically by the `build-android-apk` GitHub Action in `mobile-app/`.
+The Android APK is built **manually** (Capacitor): the `build-android-apk` workflow under `mobile-app/.github/` is **inert** — GitHub only loads workflows from the repo-root `.github/`, and the workflow itself references an `android/` folder that does not exist yet.
 
 ---
 
@@ -274,6 +275,7 @@ The Android APK is built automatically by the `build-android-apk` GitHub Action 
 
 - Hosted on **Vercel**: the website at the root, the mobile super app bundled at **`/app`**.
 - `vercel.json` sets Persian-route rewrites, immutable asset caching, security headers, and two daily cron jobs (accounting audit + reminders).
+- Scheduled maintenance runs on GitHub Actions (`acc-audit`, `acc-test`, `health-check`, content engine); every push/PR is gated by the `ci` workflow.
 - `www.karbanapp.ir` → permanent redirect to `karbanapp.ir`.
 
 ---
@@ -406,7 +408,7 @@ The project is in early development; bug reports and suggestions are welcome via
 
 ### 📱 ۴. اپلیکیشن موبایل کاربان (سوپراپ) ([karbanapp.ir/app](https://karbanapp.ir/app))
 
-- مجموعه‌ی کامل **حسابداری روی موبایل**، همگام با همان بک‌اند Supabase.
+- مجموعه‌ی کامل **حسابداری روی موبایل** — آفلاین‌اول با ذخیره‌سازی محلی؛ اتصال به همان بک‌اند Supabase اختیاری و دستی است.
 - 🔐 **قفل بیومتریک** (اثر انگشت/چهره) روی احراز هویت.
 - 📷 **اسکنر QR و OCR چک صیادی و فاکتور** با دوربین گوشی (jsQR + Gemini).
 - 🛡 **لایحه‌نگار دفاعیه مالیاتی (ماده ۲۴۴)** مستقیم از روی گوشی.
@@ -416,7 +418,7 @@ The project is in early development; bug reports and suggestions are welcome via
 - 🗓 **تقویم تکالیف مالیاتی و بیمه** — سررسید ارزش افزوده، فهرست حقوق و اظهارنامه‌ی عملکرد.
 - ✍️ **بوم امضای دیجیتال** ← خروجی PDF قرارداد امضاشده (jsPDF / pdf-lib).
 - 🎙 دستیار صوتی، پیش‌نمایش چاپ، مدیریت اشتراک (**۱۰ روز تست رایگان ← ماهانه / سالانه / VIP همراه اول**).
-- ورودی‌های فارسی‌سازی‌شده، رابط RTL، انیمیشن‌های Motion، نصب PWA + **خروجی APK اندروید با GitHub Actions**.
+- ورودی‌های فارسی‌سازی‌شده، رابط RTL، انیمیشن‌های Motion، نصب PWA + خروجی APK اندروید به‌صورت **دستی با Capacitor** (CI فعالی برای آن وجود ندارد).
 
 ### 🔌 ۵. REST API عمومی نسخه ۱
 
@@ -437,13 +439,14 @@ The project is in early development; bug reports and suggestions are welcome via
 
 | ورک‌فو / کرون | زمان‌بندی | هدف |
 | --- | --- | --- |
-| `acc-audit` (GitHub Actions) | روزانه | حسابرسی خودکار کامل سیستم حسابداری زنده ← گزارش فارسی `audit-report.md` |
-| `acc-test` (GitHub Actions) | زمان‌بندی‌شده | اجرای ۲۱ سوئیت تست حسابداری از روی رانر تمیز GitHub |
-| `content-weekly` (GitHub Actions) | ۳ بار در هفته | موتور تولید محتوای AI — مقاله و قرارداد |
-| `content-retry` (GitHub Actions) | هر ۳ ساعت | تلاش مجدد برای تولید محتوای ناموفق |
-| `health-check` (GitHub Actions) | هفتگی | بررسی سلامت کامل پلتفرم |
+| `ci` (GitHub Actions) | هر push و هر pull request | بررسی تایپ، lint، ساخت سایت + صحت خروجی، تایپ و تست موبایل |
+| `acc-audit` (GitHub Actions) | هفته‌ای دو بار (شنبه و چهارشنبه ۰۳:۰۰ UTC) | حسابرسی خودکار کامل سیستم حسابداری زنده ← گزارش فارسی `audit-report.md`؛ با یافتهٔ بحرانی کار **قرمز** می‌شود |
+| `acc-test` (GitHub Actions) | هفته‌ای دو بار (شنبه و چهارشنبه ۰۴:۰۰ UTC) | اجرای ۲۱ سوئیت تست حسابداری از روی رانر تمیز GitHub؛ با شکست هر سوئیت کار **قرمز** می‌شود |
+| `content-weekly` (GitHub Actions) | ۳ بار در هفته (شنبه، دوشنبه، جمعه ۰۶:۰۰ UTC) | موتور تولید محتوای AI — مقاله و قرارداد |
+| `content-retry` (GitHub Actions) | روزانه ۱۳:۰۰ UTC | تلاش مجدد برای تولید محتوای ناموفق (قبلاً هر ۳ ساعت) |
+| `health-check` (GitHub Actions) | هفتگی (یکشنبه ۰۵:۰۰ UTC) | بررسی سلامت کامل پلتفرم؛ با خرابی سرویس‌های اصلی کار **قرمز** می‌شود |
 | `/api/acc-audit` (کرون Vercel) | روزانه ۰۴:۰۰ | تریگر حسابرسی سمت سرور |
-| `/api/cron-reminders` (کرون Vercel) | روزانه ۰۴:۰۰ | یادآوری سررسیدها برای کاربران (تلگرام/ایمیل) |
+| `/api/cron-reminders` (کرون Vercel) | روزانه ۰۴:۰۰ | یادآوری سررسیدها برای کاربران (تلگرام/ایمیل)؛ بدون `CRON_SECRET` پاسخ نمی‌دهد |
 
 ### 🔐 ۷. امنیت
 
@@ -471,7 +474,7 @@ The project is in early development; bug reports and suggestions are welcome via
 | **موبایل** | React 19، Vite 8، Tailwind CSS 4، Capacitor 8، Firebase، jsQR، jsPDF / pdf-lib، Three.js، d3، motion |
 | **اسناد و داده** | SheetJS (اکسل)، pdf-lib / pdfjs-dist / jsPDF، JSZip |
 | **تست** | ۲۱ سوئیت E2E سفارشی (حسابداری)، Vitest (موبایل)، ESLint 9، `tsc --noEmit` |
-| **CI/CD** | GitHub Actions ×۵، Vercel (هاست، کرون، هدرها) |
+| **CI/CD** | GitHub Actions ×۶، Vercel (هاست، کرون، هدرها) |
 | **یکپارچه‌سازی‌ها** | SMS.ir (OTP)، Telegram Bot API (اعلان و پشتیبانی)، Resend (ایمیل)، Google Analytics |
 
 ---
@@ -562,7 +565,7 @@ npm run dev            # پیش‌نمایش وب
 npm test               # تست‌های Vitest
 ```
 
-خروجی APK اندروید به‌صورت خودکار توسط ورک‌فوی `build-android-apk` در `mobile-app/` ساخته می‌شود.
+خروجی APK اندروید **دستی** ساخته می‌شود (Capacitor): ورک‌فوی `build-android-apk` در پوشه‌ی `mobile-app/.github/` **هرگز اجرا نمی‌شود** — گیت‌هاب فقط ورک‌فلوهای پوشه‌ی `.github/` در ریشه‌ی ریپو را بارگیری می‌کند و خود ورک‌فو هم به پوشه‌ی `android/` اشاره دارد که وجود ندارد.
 
 ---
 
