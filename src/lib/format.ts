@@ -15,7 +15,9 @@ export const formatFaDate = (value: string | Date) =>
     typeof value === 'string' ? new Date(value) : value,
   );
 
-export const toNumericValue = (value: string) => Number(String(value).replace(/[^\d.-]/g, '')) || 0;
+/* ارقام فارسی/عربی قبل از پارس عددی نرمال می‌شوند تا قیمت‌های فارسی‌نویس‌شده
+   (مثلاً «۸٬۹۰۰٬۰۰۰») هم در محاسبات و checkout درست خوانده شوند */
+export const toNumericValue = (value: string) => Number(normalizeDigits(String(value)).replace(/[^\d.-]/g, '')) || 0;
 
 export const formatEditableAmount = (value: string) => {
   const numeric = String(value).replace(/[^\d]/g, '');

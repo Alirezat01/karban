@@ -486,7 +486,9 @@ export default function App() {
   }
 
   if (segments[0] === 'ابزارهای-هوش-مصنوعی' || segments[0] === 'ماشین-حساب') {
-    /* /ماشین-حساب فقط alias نمایشی هاب است — canonical روی مسیر اصلی می‌ماند */
+    /* /ماشین-حساب مسیر اصلی هاب است؛ مسیر قدیمی /ابزارهای-هوش-مصنوعی به‌عنوان
+       alias (بدون 301) باقی می‌ماند تا لینک‌های فعلی نشکنند و canonical آن
+       به مسیر جدید اشاره می‌کند */
     const isAlias = segments[0] === 'ماشین-حساب';
 
     if (!isAlias && segments[1] === 'تست-سلامت') {
@@ -522,9 +524,9 @@ export default function App() {
         title={META_ROUTES['/ابزارهای-هوش-مصنوعی'].title}
         description={META_ROUTES['/ابزارهای-هوش-مصنوعی'].description}
         image={META_ROUTES['/ابزارهای-هوش-مصنوعی'].image}
-        breadcrumb={[{ name: 'ماشین‌حساب‌ها و ابزارها', href: '/ابزارهای-هوش-مصنوعی' }]}
+        breadcrumb={[{ name: 'ماشین‌حساب‌ها و ابزارها', href: '/ماشین-حساب' }]}
         jsonLd={faqJsonLd}
-        canonicalPath={isAlias ? '/ابزارهای-هوش-مصنوعی' : undefined}
+        canonicalPath={isAlias ? undefined : '/ماشین-حساب'}
       >
         <ContentPage kind="tools" title="ماشین‌حساب‌های حقوق، مالیات و کسب‌وکار کاربان" description="محاسبه آنلاین حقوق و دستمزد، مالیات حقوق، سنوات، عیدی، بیمه، اضافه‌کاری و هزینه استخدام مطابق تنظیمات سال ۱۴۰۵." eyebrow="ماشین‌حساب‌ها و ابزارهای کاربان" />
       </Page>

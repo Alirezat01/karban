@@ -37,6 +37,14 @@
       "destination": "/api/sitemap.xml"
     },
     {
+      "source": "/ماشین-حساب",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/%D9%85%D8%A7%D8%B4%DB%8C%D9%86-%D8%AD%D8%B3%D8%A7%D8%A8",
+      "destination": "/index.html"
+    },
+    {
       "source": "/auth/callback",
       "destination": "/index.html"
     },

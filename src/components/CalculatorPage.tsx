@@ -3,7 +3,7 @@ import { ArrowLeft, Scale, ShieldCheck, Table2 } from 'lucide-react';
 import { legalConfig, legalNotes } from '@/data/config';
 import { supabase } from '@/lib/supabase';
 import { formatRial, formatFaNumber } from '@/lib/format';
-import { calculatePayrollTax, payrollTaxConfigFromAdmin } from '@/lib/payrollTax';
+import { calculatePayrollTax, payrollTaxConfigFromAdmin, sanitizeAdminExemption } from '@/lib/payrollTax';
 import FaNumberInput from '@/components/FaNumberInput';
 import calcSeo from '@/data/calc-seo.json';
 
@@ -140,16 +140,21 @@ export default function CalculatorPage({ type, title, description }: Props) {
       .then(({ data }) => {
         if (!active || !data) return;
         const v = data.value as Record<string, unknown>;
-        setParams((prev) => ({
-          ...prev,
-          salary: { ...prev.salary, ...((v.salary as object) || {}) },
-          hiring: { ...prev.hiring, ...((v.hiring as object) || {}) },
-          tax_brackets: (v.tax_brackets as number[]) || prev.tax_brackets,
-          business_exempt: (v.business_exempt as number) || prev.business_exempt,
-          bracket_caps: (v.bracket_caps as number[]) || prev.bracket_caps,
-          vat_rate: (v.vat_rate as number) || prev.vat_rate,
-          retirement: { ...prev.retirement, ...((v.retirement as object) || {}) },
-        }));
+        setParams((prev) => {
+          const salary = { ...prev.salary, ...((v.salary as object) || {}) };
+          return {
+            ...prev,
+            /* معافیت مالیات حقوق ۱۴۰۵ پیش از استفاده اعتبارسنجی می‌شود؛ مقدار
+               مشکوک ادمین (خطای واحد تومان/ریال) با مقدار رسمی جایگزین می‌شود */
+            salary: { ...salary, tax_exempt_monthly: sanitizeAdminExemption(salary.tax_exempt_monthly) },
+            hiring: { ...prev.hiring, ...((v.hiring as object) || {}) },
+            tax_brackets: (v.tax_brackets as number[]) || prev.tax_brackets,
+            business_exempt: (v.business_exempt as number) || prev.business_exempt,
+            bracket_caps: (v.bracket_caps as number[]) || prev.bracket_caps,
+            vat_rate: (v.vat_rate as number) || prev.vat_rate,
+            retirement: { ...prev.retirement, ...((v.retirement as object) || {}) },
+          };
+        });
       });
     return () => { active = false; };
   }, []);
@@ -222,7 +227,8 @@ export default function CalculatorPage({ type, title, description }: Props) {
     const insurance = Math.round((base + params.salary.bon + params.salary.housing) * params.salary.insurance_employee);
     /* همان موتور واحد مالیات حقوق — برای ورودی مشابه، خروجی دو ماشین‌حساب همیشه برابر است */
     const result = calculatePayrollTax(base, payrollTaxConfigFromAdmin(params.salary.tax_exempt_monthly), insurance);
-    return { insurance, monthlyTaxable: result.taxableIncome, rows: result.bracketBreakdown, monthly: result.monthlyTax, annual: result.annualTax };
+    /* معافیت نمایشی از خروجی خود موتور می‌آید تا UI همیشه همان عدد اعمال‌شده را نشان دهد */
+    return { insurance, exemption: result.monthlyExemption, monthlyTaxable: result.taxableIncome, rows: result.bracketBreakdown, monthly: result.monthlyTax, annual: result.annualTax };
   }, [base, params.salary]);
 
   const eydiResult = useMemo(() => {
@@ -338,7 +344,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
                 <TRow label="بن کارگری" value={formatRial(params.salary.bon)} />
                 <TRow label="کمک‌هزینه مسکن" value={formatRial(params.salary.housing)} />
                 <TRow label="حق اولاد (هر فرزند)" value={formatRial(params.salary.child_per)} />
-                <TRow label="معافیت مالیاتی ماهانه" value={formatRial(params.salary.tax_exempt_monthly)} />
+                <TRow label="معافیت مالیاتی ماهانه" value={formatRial(payrollTaxConfigFromAdmin(params.salary.tax_exempt_monthly).monthlyExemption)} />
                 <TRow label="ضریب اضافه‌کاری (ساعت عادی ۲۲۰ ساعت)" value={`× ${formatFaNumber(params.salary.overtime_coef)}`} />
               </CalcTable>
             </>
@@ -460,7 +466,7 @@ export default function CalculatorPage({ type, title, description }: Props) {
               </label>
               <CalcTable>
                 <TRow label="بیمه سهم کارگر (۷٪)" value={formatRial(salaryTaxResult.insurance)} minus />
-                <TRow label="معافیت ماهانه مالیات" value={formatRial(params.salary.tax_exempt_monthly)} minus />
+                <TRow label="معافیت ماهانه مالیات" value={formatRial(salaryTaxResult.exemption)} minus />
                 <TRow label="مازاد مشمول ماهانه" value={formatRial(salaryTaxResult.monthlyTaxable)} />
                 {salaryTaxResult.rows.map((r, i) => (
                   <TRow key={`${r.from}-${r.to ?? 'inf'}`} label={`پله ${formatFaNumber(i + 1)} — ${formatFaNumber(Math.round(r.rate * 100))}٪`} value={formatRial(r.tax)} />

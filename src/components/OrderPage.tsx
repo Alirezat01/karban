@@ -5,7 +5,7 @@ import { isIranianMobile } from '@/lib/validation';
 import { normalizeMobile } from '@/lib/normalize';
 import { sendEmail } from '@/lib/notify';
 import { notifyTelegram } from '@/lib/acc/telegram';
-import { formatRial, toNumericValue } from '@/lib/format';
+import { formatRial, formatHumanToman, formatFaNumber, toNumericValue } from '@/lib/format';
 import KarbanLoader from '@/components/KarbanLoader';
 
 type Service = {
@@ -154,9 +154,10 @@ export default function OrderPage({ serviceId }: Props) {
           <div className="order-line">
             <span>مبلغ</span>
             <strong>
-              {discount > 0 ? <s className="old-price">{formatRial(baseAmount)}</s> : null} {formatRial(finalAmount)}
+              {discount > 0 ? <s className="old-price">{formatHumanToman(baseAmount)}</s> : null} {formatHumanToman(finalAmount)}
             </strong>
           </div>
+          <div className="order-line"><span>معادل ریالی</span><strong>{formatFaNumber(finalAmount)} ریال</strong></div>
           {discount > 0 && <div className="order-ribbon">تخفیف {discount}٪ فعال شد</div>}
         </div>
 

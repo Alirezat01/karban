@@ -34,8 +34,12 @@ const contractRelatedMap = /** @type {Record<string, {href:string;label:string}[
 const lawRelatedMap = /** @type {Record<string, {href:string;label:string}[]>} */ (lawRelated);
 
 const ORIGIN = 'https://karbanapp.ir';
-const SUPABASE_URL = 'https://rocjeanizzhfvhnuhnms.supabase.co';
-const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g';
+/* اتصال Supabase فقط از env خوانده می‌شود (کلید anon در ریپو هاردکد نمی‌شود).
+   اگر env تنظیم نشده باشد، prerender صفحات استاتیک انجام می‌شود و فقط خواندن
+   دیتابیس (مقاله/قرارداد/خدمات) با هشدار رد می‌شود.
+   در Vercel باید تنظیم شود: VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY */
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '';
+const SUPABASE_ANON = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || '';
 const OG_IMAGE = `${ORIGIN}/images/og-cover.jpg`;
 
 /* ── منبع واحد متا (مشترک با App.tsx و sitemap) ── */
@@ -189,8 +193,10 @@ const webAppLd = (title, description, path) => ({
   publisher: { '@id': `${ORIGIN}/#organization` },
 });
 
-function transformHtml(template, { title, description, path, ogType = 'website', jsonLd = [], inner = '', published, modified, image }) {
-  const canonical = url(path);
+function transformHtml(template, { title, description, path, canonicalPath, ogType = 'website', jsonLd = [], inner = '', published, modified, image }) {
+  /* canonicalPath: مسیر کانونیکال متفاوت از مسیر فایل — برای aliasهایی که
+     canonical آن‌ها روی مسیر اصلی است (مثل /ابزارهای-هوش-مصنوعی → /ماشین-حساب) */
+  const canonical = url(canonicalPath || path);
   const ogImage = image || OG_IMAGE;
   let out = template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
@@ -226,8 +232,14 @@ async function writeRoute(distDir, html, routePath) {
   await writeFile(resolve(dir, 'index.html'), html, 'utf8');
 }
 
-/* Supabase with graceful column fallback (updated_at may not exist) */
+/* Supabase with graceful column fallback (updated_at may not exist).
+   بدون env (بیلد لوکال)، خواندن دیتابیس با هشدار رد می‌شود و خروجی خالی برمی‌گردد
+   تا prerender صفحات استاتیک همچنان کامل انجام شود. */
 async function supabaseFetch(table, selectFull, selectSafe) {
+  if (!SUPABASE_URL || !SUPABASE_ANON) {
+    console.warn(`prerender: envهای Supabase تنظیم نشده‌اند — خواندن جدول «${table}» رد شد (فقط صفحات استاتیک prerender می‌شوند)`);
+    return [];
+  }
   const client = createClient(SUPABASE_URL, SUPABASE_ANON);
   let res = await client.from(table).select(selectFull).order('id');
   if (res.error && selectSafe) res = await client.from(table).select(selectSafe).order('id');
@@ -399,19 +411,43 @@ async function main() {
       `</div>` +
       `<div class="faq-section"><h2>پرسش‌های پرتکرار</h2>${TOOLS_FAQS.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>` +
       `${pageClose()}`;
+    /* مسیر اصلی هاب (/ماشین-حساب) + مسیر قدیمی به‌عنوان alias با canonical جدید */
+    const hubCrumb = [{ name: 'ماشین‌حساب‌ها و ابزارها', path: '/ماشین-حساب' }];
+    await write('/ماشین-حساب', transformHtml(template, {
+      title: META_ROUTES['/ماشین-حساب'].title,
+      description: META_ROUTES['/ماشین-حساب'].description,
+      image: META_ROUTES['/ماشین-حساب'].image,
+      path: '/ماشین-حساب',
+      jsonLd: [faqLd(TOOLS_FAQS), breadcrumbLd([{ name: 'خانه', href: '/' }, ...hubCrumb])],
+      inner,
+    }));
     await write('/ابزارهای-هوش-مصنوعی', transformHtml(template, {
       title: META_ROUTES['/ابزارهای-هوش-مصنوعی'].title,
       description: META_ROUTES['/ابزارهای-هوش-مصنوعی'].description,
       image: META_ROUTES['/ابزارهای-هوش-مصنوعی'].image,
       path: '/ابزارهای-هوش-مصنوعی',
-      jsonLd: [faqLd(TOOLS_FAQS), breadcrumbLd([{ name: 'خانه', href: '/' }, { name: 'ماشین‌حساب‌ها و ابزارها', path: '/ابزارهای-هوش-مصنوعی' }])],
+      canonicalPath: '/ماشین-حساب',
+      jsonLd: [faqLd(TOOLS_FAQS), breadcrumbLd([{ name: 'خانه', href: '/' }, ...hubCrumb])],
       inner,
     }));
   }
 
   /* 4) static pages */
   {
-    const aboutInner = `${shell('/درباره-ما', [{ name: 'درباره ما', path: '/درباره-ما' }])}${pageOpen('درباره ما')}<h1>درباره کاربان</h1><p class="article-intro">کاربان پلتفرم هوشمند قرارداد و همراه حقوق کار است: بانک قرارداد تخصصی به تفکیک صنف، ماشین‌حساب‌های دقیق مطابق مقررات ۱۴۰۵، و دانشنامه کاربردی برای کارفرمایان، کارمندان و فریلنسرها. کاربان؛ از قرارداد تا آرامش.</p>${pageClose()}`;
+    const aboutInner = `${shell('/درباره-ما', [{ name: 'درباره ما', path: '/درباره-ما' }])}${pageOpen('درباره ما')}<h1>درباره کاربان</h1>` +
+      `<p class="article-intro">کاربان پلتفرم هوشمند مدیریت کسب‌وکار است؛ جایی که قرارداد، محاسبه حقوق و مالیات، دانشنامه قانون کار و درخواست‌های اداری کنار هم آمده‌اند تا کارفرمایان، کارمندان و فریلنسرها تصمیم‌های حقوقی و مالی‌شان را مطمئن‌تر بگیرند. کاربان؛ از قرارداد تا آرامش.</p>` +
+      `<h2>چه مسئله‌ای را حل می‌کنیم؟</h2><p>بیشتر کسب‌وکارهای کوچک برای مسائل ساده حقوقی و مالی به منابع پراکنده و گاهی نادرست تکیه می‌کنند: نمونه قرارداد نامناسب از اینترنت، برآورد غلط از مالیات حقوق، یا اطلاع نداشتن از مهلت‌های قانونی. کاربان همین مسائل پرتکرار را به ابزارهای دقیق و محتوای مستند تبدیل کرده است؛ با استناد به مواد قانون کار، قانون تأمین اجتماعی و قانون مالیات‌های مستقیم، و به‌روزرسانی پارامترها مطابق مقررات هر سال.</p>` +
+      `<h2>برای چه کسانی ساخته شده‌ایم؟</h2><p>سه مسیر مشخص در کاربان پیش روی شماست:</p><ul>` +
+      `<li><strong>کارفرما:</strong> بانک قرارداد تخصصی به تفکیک صنف، ماشین‌حساب هزینه استخدام و سنوات، چک‌لیست‌های استخدام و پایان همکاری.</li>` +
+      `<li><strong>کارمند و کارگر:</strong> درک حقوق، مزایا، مرخصی، سنوات و عیدی با ماشین‌حساب‌های ساده و مقاله‌های استنادی.</li>` +
+      `<li><strong>فریلنسر:</strong> قرارداد همکاری و پروژه، مالیات مشاغل و ارزش افزوده، و تسویه‌حساب شفاف با کارفرما.</li></ul>` +
+      `<h2>اصول ما</h2><ul>` +
+      `<li><strong>دقت:</strong> محاسبات بر اساس مواد قانونی و پارامترهای اعلام‌شده هر سال انجام می‌شود و مبنای هر عدد در صفحه ابزارها ذکر می‌گردد.</li>` +
+      `<li><strong>سادگی:</strong> زبان فارسی روان و محاسبه‌های قدم‌به‌قدم، بدون اصطلاح‌های پیچیده و بی‌توضیح.</li>` +
+      `<li><strong>شفافیت:</strong> قیمت‌ها و شرایط خدمات قبل از سفارش مشخص است؛ قوانین استفاده هم عمومی و قابل مطالعه است.</li>` +
+      `<li><strong>به‌روزرسانی قانونی:</strong> پارامترهای حقوق و مالیات هر سال با ابلاغیه‌های جدید تطبیق داده می‌شود.</li></ul>` +
+      `<h2>راه‌های ارتباطی</h2><div class="contact-card"><p>تهران، خیابان کریمخان، خیابان سنایی، پلاک ۶۱، طبقه سوم</p><p>تلفن گویا: ۰۲۱-۸۸۳۴۲۶۷۹ — شنبه تا چهارشنبه ۹ تا ۱۷</p><p>hello@karbanapp.ir</p></div>` +
+      `<div class="related-box"><div><strong>شروع با کاربان</strong><div class="related-links"><a class="button" href="${url('/قراردادها')}">۱۰۶ قرارداد آماده ←</a><a class="button" href="${url('/ابزارهای-هوش-مصنوعی')}">مشاهده ماشین‌حساب‌ها ←</a></div></div></div>${pageClose()}`;
     await write('/درباره-ما', transformHtml(template, { title: META_ROUTES['/درباره-ما'].title, description: META_ROUTES['/درباره-ما'].description, path: '/درباره-ما', jsonLd: [breadcrumbLd([{ name: 'خانه', href: '/' }, { name: 'درباره ما', path: '/درباره-ما' }])], inner: aboutInner }));
 
     const contactInner = `${shell('/تماس-با-ما', [{ name: 'تماس با ما', path: '/تماس-با-ما' }])}${pageOpen('تماس با ما')}<h1>تماس با کاربان</h1><div class="contact-card"><p>تهران، خیابان کریمخان، خیابان سنایی، پلاک ۶۱، طبقه سوم</p><p>تلفن گویا: ۰۲۱-۸۸۳۴۲۶۷۹</p><p>شنبه تا چهارشنبه ۹ تا ۱۷</p><p>hello@karbanapp.ir</p></div>${pageClose()}`;

@@ -127,9 +127,12 @@ const TOOL_META = routeMeta.tools;
 let deepFail = 0;
 const canonicalSeen = new Map();
 const routeSet = new Set(pages.map((p) => p.route));
+/* aliasهای عمدی: مسیر قدیمی → مسیر اصلی (canonical یکی است، 301 نمی‌خواهیم) */
+const INTENTIONAL_ALIASES = { '/ابزارهای-هوش-مصنوعی': '/ماشین-حساب' };
 
 for (const page of pages) {
-  if (page.route === '/404') continue;
+  /* /app اپ موبایل جداگانه است (PWA) و موضوع ممیزی SEO صفحات سایت نیست */
+  if (page.route === '/404' || page.route === '/app') continue;
   const html = await readFile(page.file, 'utf8');
   const title = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '';
   const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
@@ -153,7 +156,9 @@ for (const page of pages) {
       const other = canonicalSeen.get(canonical);
       const legacyPair =
         (page.route === other) ||
-        (/^\/دانشنامه\/(مقاله\/)?\d+/.test(page.route) && cPath === other);
+        (/^\/دانشنامه\/(مقاله\/)?\d+/.test(page.route) && cPath === other) ||
+        INTENTIONAL_ALIASES[page.route] === cPath ||
+        INTENTIONAL_ALIASES[other] === cPath;
       if (!legacyPair) problems.push(`canonical dup with ${other}`);
     }
     canonicalSeen.set(canonical, page.route);

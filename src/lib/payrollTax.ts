@@ -102,20 +102,50 @@ export function calculatePayrollTax(
 
 /* ════════════════════════════════════════════════════════════════════════════
  * پیکربندی پله‌های مالیات حقوق ۱۴۰۵ — از legalConfig (منبع واحد پنل ادمین).
- * سقف‌های legalConfig سالانه‌اند؛ برای موتور ماهانه بر ۱۲ تقسیم شده‌اند.
+ * سقف‌های legalConfig.taxBracketsAnnual سالانه‌اند؛ برای موتور ماهانه بر ۱۲
+ * تقسیم و گرد شده‌اند تا همه پله‌ها برای درآمدهای بالا واقعاً فعال شوند.
  *
  * ⚠️ این مقادیر باید هر سال با بخشنامه رسمی سازمان امور مالیاتی (ماده ۸۴
  * قانون مالیات‌های مستقیم و قانون بودجه) تطبیق داده شوند؛ معافیت ماهانه در
  * زمان اجرا از تنظیمات ادمین (calc_1405) خوانده می‌شود و می‌تواند بدون
  * تغییر کد به‌روزرسانی شود.
  * ════════════════════════════════════════════════════════════════════════════ */
-export const PAYROLL_TAX_BRACKETS_1405: PayrollTaxBracket[] = legalConfig.taxBrackets.map((b) => ({
-  upTo: b.max === Number.POSITIVE_INFINITY ? undefined : b.max / 12,
+export const PAYROLL_TAX_BRACKETS_1405: PayrollTaxBracket[] = legalConfig.taxBracketsAnnual.map((b) => ({
+  upTo: b.max === Number.POSITIVE_INFINITY ? undefined : Math.round(b.max / 12),
   rate: b.rate,
 }));
 
-/** ساخت پیکربندی برای موتور — معافیت ماهانه از پارامترهای ادمین می‌آید */
-export const payrollTaxConfigFromAdmin = (monthlyExemption: number): PayrollTaxConfig => ({
-  monthlyExemption,
+/** معافیت ماهانه رسمی ۱۴۰۵ (ریال) — از منبع واحد legalConfig */
+export const DEFAULT_MONTHLY_EXEMPTION_1405 = legalConfig.taxExemptionMonthly;
+
+/* آستانه اعتبارسنجی مقدار ادمین: معافیت ماهانه حقوق ۱۴۰۵ نباید از این کمتر شود
+   (۲۴٬۰۰۰٬۰۰۰ ریال یعنی خطای واحد تومان/ریال و باید با مقدار رسمی جایگزین شود). */
+const MIN_VALID_ADMIN_EXEMPTION = 100_000_000;
+
+/**
+ * اعتبارسنجی معافیت ماهانه وارده از تنظیمات ادمین — فقط برای مالیات حقوق ۱۴۰۵.
+ * اگر مقدار غیرواقعی یا مشکوک (کمتر از ۱۰۰٬۰۰۰٬۰۰۰ ریال، نشانه خطای واحد
+ * تومان/ریال) باشد، معافیت رسمی config جایگزین می‌شود و هشدار در کنسول می‌آید.
+ */
+export function sanitizeAdminExemption(value: unknown): number {
+  const n = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(n) || n < MIN_VALID_ADMIN_EXEMPTION) {
+    console.warn(
+      `[payrollTax] مقدار معافیت ادمین مشکوک است (${String(value)}) — معافیت رسمی ۱۴۰۵ (${DEFAULT_MONTHLY_EXEMPTION_1405} ریال) جایگزین شد.`,
+    );
+    return DEFAULT_MONTHLY_EXEMPTION_1405;
+  }
+  return Math.round(n);
+}
+
+/** پیکربندی کامل ۱۴۰۵ بدون تنظیمات ادمین — برای تست و fallback */
+export const payrollTaxConfig1405: PayrollTaxConfig = {
+  monthlyExemption: DEFAULT_MONTHLY_EXEMPTION_1405,
+  brackets: PAYROLL_TAX_BRACKETS_1405,
+};
+
+/** ساخت پیکربندی برای موتور — معافیت ماهانه ادمین پیش از استفاده اعتبارسنجی می‌شود */
+export const payrollTaxConfigFromAdmin = (monthlyExemption?: number | null): PayrollTaxConfig => ({
+  monthlyExemption: sanitizeAdminExemption(monthlyExemption ?? DEFAULT_MONTHLY_EXEMPTION_1405),
   brackets: PAYROLL_TAX_BRACKETS_1405,
 });

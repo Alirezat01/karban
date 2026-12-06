@@ -56,7 +56,7 @@ The whole platform is built **RTL-first in Persian**, follows Iranian labor law 
 
 | | |
 | --- | --- |
-| 📄 Contract bank | **23 contract types × 64 industries → 1,472 tailored variants** (+90 ready templates) |
+| 📄 Contract bank | **23 contract types × 64 industries → 1,472 tailored variants** + 106 ready templates |
 | 🧮 Legal/tax calculators | **13 calculators** based on FY ۱۴۰۵ rates, each with its legal citations |
 | 📊 Accounting modules | **35 dedicated modules** — a complete double-entry system |
 | 🤖 AI services | **7 Gemini-powered endpoints** (analyze, chat, OCR, radar, defense, voice, content) |
@@ -119,7 +119,7 @@ A complete **double-entry accounting system** for Iranian SMEs, implemented as 3
 - 💡 **Daily tax-saving tips engine** matched to the user's invoices.
 - 🗓 **Tax & insurance calendar** — VAT return, payroll insurance list, income declaration deadlines.
 - ✍️ **Digital signature canvas** → signed contract PDF export (jsPDF / pdf-lib).
-- 🎙 **Voice assistant**, print preview, subscription management (**10-day free trial → monthly / yearly / founder VIP**).
+- 🎙 **Voice assistant**, print preview, subscription management (**14-day free trial → monthly / yearly / founder VIP**).
 - Persian-optimized inputs, RTL UI, motion animations, PWA install + Capacitor Android app (APK is built manually — there is no active CI for it).
 
 ### 🔌 5. Public REST API v1

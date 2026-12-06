@@ -7,6 +7,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { contractCatalog, CONTRACT_TYPES, INDUSTRIES, legalConfig } from '@/data/config';
 import { formatFaDate, formatRial, formatFaNumber } from '@/lib/format';
+import { sanitizeAdminExemption } from '@/lib/payrollTax';
 import { DEFAULT_ACC_CONFIG, type AccConfig } from '@/lib/acc/config';
 import { INVOICE_TEMPLATES } from '@/lib/acc/constants';
 import { fetchTelegramConfig, saveTelegramConfig, sendTelegramDirect, drainTelegramQueue, type TelegramConfig, DEFAULT_TELEGRAM_CONFIG } from '@/lib/acc/telegram';
@@ -624,16 +625,20 @@ function SettingsTab() {
         if (!active) return;
         if (data?.value) {
           const v = data.value as Record<string, unknown>;
-          setP((prev) => ({
-            ...prev,
-            salary: { ...prev.salary, ...((v.salary as object) || {}) },
-            hiring: { ...prev.hiring, ...((v.hiring as object) || {}) },
-            tax_brackets: (v.tax_brackets as number[]) || prev.tax_brackets,
-            business_exempt: (v.business_exempt as number) || prev.business_exempt,
-            bracket_caps: (v.bracket_caps as number[]) || prev.bracket_caps,
-            vat_rate: (v.vat_rate as number) || prev.vat_rate,
-            retirement: { ...prev.retirement, ...((v.retirement as object) || {}) },
-          }));
+          setP((prev) => {
+            const salary = { ...prev.salary, ...((v.salary as object) || {}) };
+            return {
+              ...prev,
+              /* معافیت مالیات حقوق ۱۴۰۵ — مقدار مشکوک ادمین (خطای واحد) با مقدار رسمی جایگزین می‌شود */
+              salary: { ...salary, tax_exempt_monthly: sanitizeAdminExemption(salary.tax_exempt_monthly) },
+              hiring: { ...prev.hiring, ...((v.hiring as object) || {}) },
+              tax_brackets: (v.tax_brackets as number[]) || prev.tax_brackets,
+              business_exempt: (v.business_exempt as number) || prev.business_exempt,
+              bracket_caps: (v.bracket_caps as number[]) || prev.bracket_caps,
+              vat_rate: (v.vat_rate as number) || prev.vat_rate,
+              retirement: { ...prev.retirement, ...((v.retirement as object) || {}) },
+            };
+          });
         }
         setLoading(false);
       });
