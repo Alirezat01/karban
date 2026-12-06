@@ -28,8 +28,9 @@ export const siteStats = {
   /** نسخه‌های تخصصی قابل تولید = نوع قرارداد × صنف */
   specializedContractVariants: contractCatalog.length,
   calculatorsCount: 13,
-  /** مقاله‌های عمومی منتشرشده و ایندکس‌شدنی — هماهنگ با تعداد URLهای مقاله در sitemap (عدد زنده در LiveStats نمایش داده می‌شود) */
-  publicArticlesCount: 53,
+  // تعداد مقاله‌های public واقعی از Supabase خوانده می‌شود (LiveStats component)؛
+  // این مقدار فقط برای fallback استاتیک است و نباید در UI اصلی استفاده شود.
+  publicArticlesCount: 0,
   /** دوره آزمایشی نرم‌افزار حسابداری — از منبع واحد DEFAULT_ACC_CONFIG.trial_days (src/lib/acc/config.ts) */
   accountingTrialDays: DEFAULT_ACC_CONFIG.trial_days,
   /** سقف صورتحساب رسمی در دوره آزمایشی حسابداری — از منبع واحد DEFAULT_ACC_CONFIG.trial_invoice_limit */

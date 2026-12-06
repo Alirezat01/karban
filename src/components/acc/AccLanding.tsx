@@ -10,7 +10,6 @@ import { fetchAccConfig, DEFAULT_ACC_CONFIG, type AccConfig } from '@/lib/acc/co
 import { formatMoney } from '@/lib/acc/money';
 import { formatHumanToman, formatRialNote } from '@/lib/format';
 import { toFaDigits } from '@/lib/acc/jalali';
-import { PRO_FEATURES } from '@/lib/acc/plan';
 import { isIranianMobile } from '@/lib/validation';
 import { Field, Modal, toast } from './ui';
 
@@ -32,7 +31,7 @@ function buildPlans(cfg: AccConfig) {
       key: 'trial', name: 'نسخه معمولی (آزمایشی)', price: 'رایگان', note: `${toFaDigits(cfg.trial_days)} روز کامل — بدون نیاز به کارت`,
       items: [
         '۱ کسب‌وکار', `تا ${formatMoney(cfg.trial_invoice_limit)} صورتحساب رسمی`, 'فاکتور رسمی استاندارد مالیاتی',
-        'مشتریان، کالا/خدمات، بانک و صندوق', 'ثبت هزینه‌های روزانه', `${toFaDigits(PRO_FEATURES.length)} امکان پیشرفته خاموش`,
+        'مشتریان، کالا/خدمات، بانک و صندوق', 'ثبت هزینه‌های روزانه', 'امکانات پیشرفته خاموش',
       ],
       cta: 'شروع رایگان', href: '/حسابداری/پنل', featured: false,
     },
@@ -191,7 +190,7 @@ export default function AccLanding() {
         <div className="container">
           <div className="lux-heading"><span className="line" /><h2>پلن‌های اشتراک</h2><span className="line" /></div>
           <p style={{ textAlign: 'center', maxWidth: 640, margin: '-1rem auto 2.2rem', fontSize: '.9rem' }}>
-            با نسخه معمولی (آزمایشی) شروع کنید و ابزارهای پایه فروش را رایگان استفاده کنید؛ نسخه پیشرفته {toFaDigits(PRO_FEATURES.length)} امکان حرفه‌ای اضافه دارد — دفترخانه، گزارش مالیاتی، چک‌ها، انبار، خروجی چندفرمتی و… همه مبالغ به ریال.
+            با نسخه معمولی (آزمایشی) شروع کنید و ابزارهای پایه فروش را رایگان استفاده کنید؛ نسخه پیشرفته امکانات حرفه‌ای اضافه دارد — دفترخانه، گزارش مالیاتی، چک‌ها، انبار، خروجی چندفرمتی و… همه مبالغ به ریال.
           </p>
           <div className="acc-plans">
             {plans.map((p) => (
