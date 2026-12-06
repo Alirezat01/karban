@@ -32,17 +32,22 @@ jobs:
           npm install "@supabase/supabase-js@$SR_VER" --no-save --no-audit --no-fund \
             || { echo "نصب حداقلی ناموفق — نصب کامل"; npm ci --no-audit --no-fund; }
 
-      - name: اجرای سوئیت زندهٔ حسابداری (۱۵ سناریو)
+      - name: اجرای سوئیت زندهٔ حسابداری (۲۱ سناریو)
         env:
           ACC_TEST_USER_1: ${{ secrets.ACC_TEST_USER_1 }}
           ACC_TEST_PASS_1: ${{ secrets.ACC_TEST_PASS_1 }}
           ACC_TEST_USER_2: ${{ secrets.ACC_TEST_USER_2 }}
           ACC_TEST_PASS_2: ${{ secrets.ACC_TEST_PASS_2 }}
+          # برای تمدید لایسنس آزمایشی کسب‌وکارهای تست پیش از اجرا (اختیاری در هَرنِس)
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           mkdir -p tests/acc/out
+          # کد خروج واقعی سوئیت باید حفظ شود — قبلاً در لولهٔ tee گم می‌شد و کار همیشه سبز می‌ماند
           set +e
           node tests/acc/run.mjs 2>&1 | tee tests/acc/out/live-run.log
-          echo "ACC_EXIT=$?" >> "$GITHUB_ENV"
+          ACC_EXIT="${PIPESTATUS[0]}"
+          echo "ACC_EXIT=$ACC_EXIT" >> "$GITHUB_ENV"
+          echo "کد خروج واقعی سوئیت: $ACC_EXIT"
 
       - name: خلاصهٔ نتیجه در Summary
         if: always()
@@ -65,3 +70,11 @@ jobs:
           git add -f tests/acc/out/live-run.log || true
           git commit -m "test: نتایج سوئیت زندهٔ حسابداری [skip ci]" || echo "چیزی برای کامیت نبود"
           git push || echo "پوش ناموفق — نتایج در لاگ ورک‌فلو موجوده"
+
+      - name: وضعیت نهایی — قرمز در صورت شکست تست
+        if: always()
+        run: |
+          if [ "${ACC_EXIT:-0}" != "0" ]; then
+            echo "::error::سوئیت زندهٔ حسابداری با کد خروج ${ACC_EXIT} تمام شد — جزئیات: tests/acc/out/results.json"
+            exit 1
+          fi

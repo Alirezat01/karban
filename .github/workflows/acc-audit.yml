@@ -267,11 +267,30 @@ jobs:
           with open('telegram-message.txt', 'w', encoding='utf-8') as f:
               f.write(message)
 
+          # هشدار تلگرام فقط وقتی فهرست مشکلات نسبت به گزارش قبلی تغییر کرده است —
+          # پیام تکراریِ هر دو روز یک‌بار، هشدار را بی‌اثر می‌کند (یافتهٔ گزارش بررسی)
+          cur_ids = {r.get('id') for r in report.get('results', []) if not r.get('ok')}
+          prev_ids = set()
+          try:
+              import subprocess
+              prev_raw = subprocess.run(
+                  ['git', 'show', 'HEAD:audit-report.json'],
+                  capture_output=True, text=True, timeout=15,
+              ).stdout
+              prev = json.loads(prev_raw) if prev_raw.strip() else {}
+              prev_ids = {r.get('id') for r in prev.get('results', []) if not r.get('ok')}
+          except Exception:
+              pass  # گزارش قبلی در دسترس نیست — اولین اجرا؛ پیام ارسال می‌شود
+          changed = prev_ids != cur_ids
+          print(f"فهرست مشکلات نسبت به اجرای قبلی: {'تغییر کرده' if changed else 'بدون تغییر'} (قبلی: {len(prev_ids)} · فعلی: {len(cur_ids)})")
+
           # ارسال به تلگرام
           bot_token = os.environ.get('TELEGRAM_BOT_TOKEN', '')
           chat_id = os.environ.get('TELEGRAM_CHAT_ID', '')
 
-          if bot_token and chat_id:
+          if bot_token and chat_id and not changed:
+              print('\n✅ فهرست مشکلات نسبت به اجرای قبلی یکسان است — پیام تکراری ارسال نشد')
+          elif bot_token and chat_id:
               print('\n📤 ارسال به تلگرام...')
               import urllib.request
               import urllib.parse
@@ -321,6 +340,24 @@ jobs:
             echo "⚠️ push انجام نشد اما حسابرسی کار کرده و گزارش در site_secrets + تلگرام هست"
           fi
           exit 0
+
+      - name: وضعیت نهایی — قرمز در یافتهٔ بحرانی
+        if: always()
+        run: |
+          if [ ! -f audit-report.json ]; then
+            echo "::error::گزارش حسابرسی تولید نشد — endpoint ورسل و اجرای مستقیم هر دو ناموفق بودند"
+            exit 1
+          fi
+          python3 - << 'PY'
+          import json
+          r = json.load(open('audit-report.json', encoding='utf-8'))
+          critical = [x for x in r.get('results', []) if not x.get('ok') and x.get('severity') == 'critical']
+          if critical:
+              for c in critical:
+                  print(f"::error::یافتهٔ بحرانی [{c.get('id')}] {c.get('title', '')} — {str(c.get('detail', ''))[:80]}")
+              raise SystemExit(1)
+          print('یافتهٔ بحرانی ندارد — کار سبز می‌ماند')
+          PY
 
       - name: خلاصه در GitHub Summary
         if: always()

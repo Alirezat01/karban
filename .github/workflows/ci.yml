@@ -1,0 +1,59 @@
+name: ci
+# گیت کیفیت روی هر push و هر pull request — تا کد خراب بدون بازخورد ادغام نشود
+# (تا پیش از این هیچ ورک‌فلویی روی push/PR اجرا نمی‌شد؛ فقط کارهای زمان‌بندی‌شده بودند)
+on:
+  push:
+    branches: [main]
+    # خروجی‌های خودکار ربات‌ها (نتایج تست و گزارش حسابرسی) گیت را بی‌مورد قرمز نکنند
+    paths-ignore:
+      - 'tests/acc/out/**'
+      - 'audit-report.json'
+      - 'audit-report.md'
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: نصب وابستگی‌ها (وب)
+        run: npm ci --no-audit --no-fund
+
+      - name: بررسی تایپ (وب)
+        run: npm run typecheck
+
+      - name: lint
+        run: npm run lint
+
+      - name: ساخت سایت (prerender + متا)
+        run: npm run build:site
+
+      - name: بررسی خروجی ساخت (هماهنگی sitemap و لینک‌ها)
+        run: node scripts/verify-dist.mjs
+
+      - name: نصب وابستگی‌ها (اپ موبایل)
+        run: npm ci --no-audit --no-fund
+        working-directory: mobile-app
+
+      - name: بررسی تایپ (اپ موبایل)
+        run: npx tsc --noEmit
+        working-directory: mobile-app
+
+      - name: تست اپ موبایل (vitest)
+        run: npm test
+        working-directory: mobile-app

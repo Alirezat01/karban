@@ -15,11 +15,14 @@ name: health-check
 # تفاوت با acc-audit: این ورک‌فلو گسترده‌تره و همه چیز را بررسی می‌کنه،
 # نه فقط حسابداری را. گزارش فارسی ساده و خوانا برات می‌فرسته.
 #
-# زمان‌بندی: شنبه ۰۳:۰۰ UTC = ۰۶:۳۰ تهران
+# زمان‌بندی: یکشنبه ۰۵:۰۰ UTC = ۰۸:۳۰ تهران
+# (قبلاً شنبه ۰۳:۰۰ UTC بود که دقیقاً هم‌زمان با acc-audit اجرا می‌شد؛ برای پرهیز از
+#  حسابرسی تکراری، زمان آن جدا شد و پارامتر force حذف شد — گزارش کش‌شدهٔ آخرین
+#  حسابرسی خوانده می‌شود، نه اجرای تازه.)
 # ════════════════════════════════════════════════════════════════════════════
 on:
   schedule:
-    - cron: '0 3 * * 6'  # شنبه ۰۳:۰۰ UTC = ۰۶:۳۰ تهران
+    - cron: '0 5 * * 0'  # یکشنبه ۰۵:۰۰ UTC = ۰۸:۳۰ تهران
   workflow_dispatch: {}
 
 permissions:
@@ -57,7 +60,8 @@ jobs:
           echo "━━━ ۱) بررسی حسابداری ━━━"
           REPORT+="━━━ ۱) حسابداری ━━━\n"
           if [ -n "$AUDIT_TOKEN" ]; then
-            AUDIT_RESPONSE=$(curl -sf --max-time 150 -X POST "https://karbanapp.ir/api/acc-audit?key=$AUDIT_TOKEN&force=1" 2>/dev/null)
+            # بدون force — فقط آخرین گزارش حسابرسی خوانده می‌شود؛ اجرای تازه کار acc-audit را تکرار نمی‌کند
+            AUDIT_RESPONSE=$(curl -sf --max-time 150 -X POST "https://karbanapp.ir/api/acc-audit?key=$AUDIT_TOKEN" 2>/dev/null)
             if [ $? -eq 0 ]; then
               PASS=$(echo "$AUDIT_RESPONSE" | python3 -c "import sys,json; d=json.loads(sys.stdin.read()); print(d.get('summary',{}).get('pass',0))" 2>/dev/null || echo "?")
               FAIL=$(echo "$AUDIT_RESPONSE" | python3 -c "import sys,json; d=json.loads(sys.stdin.read()); print(d.get('summary',{}).get('fail',0))" 2>/dev/null || echo "?")
@@ -177,6 +181,15 @@ jobs:
           REPORT+="بررسی کامل شد. در صورت وجود مشکل، اکشن acc-audit را دستی اجرا کنید.\n"
           REPORT+="گزارش کامل: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
+          # گیت وضعیت: خرابی هستهٔ سرویس باید کار را قرمز کند (قبلاً هرگز قرمز نمی‌شد)
+          HEALTH_FAIL=0
+          if [ "$SITE_STATUS" != "200" ] || [ "$SITEMAP_STATUS" != "200" ] || [ "$ROBOTS_STATUS" != "200" ]; then
+            HEALTH_FAIL=1
+          fi
+          if [ "$SB_STATUS" != "401" ] && [ "$SB_STATUS" != "200" ]; then
+            HEALTH_FAIL=1
+          fi
+
           echo ""
           echo "═══ گزارش نهایی ═══"
           echo -e "$REPORT"
@@ -192,6 +205,11 @@ jobs:
               -d "$(python3 -c "import json; print(json.dumps({'chat_id': '$TELEGRAM_CHAT_ID', 'text': '''$PAYLOAD'''.strip(), 'parse_mode': 'HTML'}))" 2>/dev/null || echo '{}')" \
               > /dev/null 2>&1 || true
             echo "✅ ارسال شد"
+          fi
+
+          if [ "$HEALTH_FAIL" = "1" ]; then
+            echo "::error::بررسی سلامت ناکام بود — سایت/sitemap/robots/دیتابیس حداقل یکی پاسخ سالم نداد"
+            exit 1
           fi
 
       - name: خلاصه در GitHub Summary
