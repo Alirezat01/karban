@@ -34,12 +34,11 @@ const contractRelatedMap = /** @type {Record<string, {href:string;label:string}[
 const lawRelatedMap = /** @type {Record<string, {href:string;label:string}[]>} */ (lawRelated);
 
 const ORIGIN = 'https://karbanapp.ir';
-/* اتصال Supabase فقط از env خوانده می‌شود (کلید anon در ریپو هاردکد نمی‌شود).
-   اگر env تنظیم نشده باشد، prerender صفحات استاتیک انجام می‌شود و فقط خواندن
-   دیتابیس (مقاله/قرارداد/خدمات) با هشدار رد می‌شود.
-   در Vercel باید تنظیم شود: VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY */
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '';
-const SUPABASE_ANON = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || '';
+/* اتصال Supabase از env خوانده می‌شود؛ env در صورت تنظیم مقدم است.
+   کلید anon عمومی است (امنیت با RLS) و به‌عنوان fallback می‌ماند تا در بیلد بدون env،
+   prerender صفحات دیتابیسی (قراردادها/مقالات/درخواست‌های اداری) هم ساخته شود */
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || 'https://rocjeanizzhfvhnuhnms.supabase.co';
+const SUPABASE_ANON = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g';
 const OG_IMAGE = `${ORIGIN}/images/og-cover.jpg`;
 
 /* ── مقادیر پیش‌فرض تنظیمات حسابداری — از منبع واحد src/lib/acc/config.ts

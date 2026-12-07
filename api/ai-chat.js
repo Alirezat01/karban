@@ -12,9 +12,9 @@
    ═════════════════════════════════════════════════════════════════════ */
 
 const SUPA_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://rocjeanizzhfvhnuhnms.supabase.co';
-/* کلید anon در ریپو هاردکد نمی‌شود — از env خوانده می‌شود (در Vercel تنظیم شود:
-   SUPABASE_ANON_KEY یا VITE_SUPABASE_ANON_KEY)؛ بدون آن، تابع با خطای صریح 503 می‌ایستد */
-const SUPA_ANON = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+/* کلید anon عمومی است (امنیت با RLS تضمین می‌شود) و به‌عنوان fallback می‌ماند تا حذف
+   env باعث 503 شدن چت حقوقی نشود؛ env در صورت تنظیم مقدم است */
+const SUPA_ANON = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g';
 /* مدل اصلی: gemini-3.8-flash (جدیدترین Stable طبق مستندات رسمی اکتبر ۲۰۲۶) */
 const GEMINI_PRIMARY = 'gemini-3.8-flash';
 /* مدل fallback: gemini-3.5-flash-lite (Stable، سریع، ارزان) */

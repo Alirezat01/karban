@@ -17,11 +17,11 @@ type Row = { path: string; priority: string; lastmod?: string };
    و صفحات تک‌ابزار زیر /ابزارهای-هوش-مصنوعی/... سر جایشان می‌مانند */
 const EXCLUDE_FROM_SITEMAP: Set<string> = new Set(['/ابزارهای-هوش-مصنوعی']);
 
-/* اتصال Supabase فقط از env (کلید anon در ریپو هاردکد نمی‌شود).
-   در Vercel باید SUPABASE_URL و SUPABASE_ANON_KEY تنظیم شود؛
-   بدون env فقط صفحات استاتیک در sitemap می‌آیند و خطای 500 نداریم */
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+/* اتصال Supabase از env خوانده می‌شود؛ env در صورت تنظیم مقدم است.
+   کلید anon عمومی است (امنیت با RLS) و به‌عنوان fallback می‌ماند تا اگر env در Vercel
+   تنظیم نشده بود، URLهای دیتابیسی (قراردادها/مقالات/درخواست‌های اداری) از sitemap نیفتند */
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://rocjeanizzhfvhnuhnms.supabase.co';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g';
 
 /* صفحات ثابت: هاب‌ها + ابزارها + دسته‌های دانشنامه + چک‌لیست‌ها + کتابخانه قوانین —
    همه از همان JSONهایی که prerender صفحه می‌سازد تا هیچ‌وقت از بیلد عقب نیفتد */
