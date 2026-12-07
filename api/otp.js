@@ -31,17 +31,18 @@ const SUPA_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'h
 const SUPA_ANON = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g';
 const SUPA_SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
-const adminHeaders = () => ({
-  'Content-Type': 'application/json',
-  apikey: SUPA_SERVICE,
-  Authorization: `Bearer ${SUPA_SERVICE}`,
-});
+/* کلیدهای جدید Supabase (sb_publishable_/sb_secret_) فقط روی هدر apikey پذیرفته می‌شوند —
+   روی Authorization: Bearer به‌عنوان JWT پارس می‌شوند و خطای Invalid JWT می‌گیرند.
+   کلیدهای legacy (شکل JWT) مثل قبل روی هر دو هدر می‌روند. (سند مهاجرت کلیدها، دسامبر ۲۰۲۶) */
+function keyHeaders(key, extra = {}) {
+  const h = { apikey: key };
+  if (key && key.startsWith('eyJ')) h.Authorization = `Bearer ${key}`;
+  return { ...h, ...extra };
+}
 
-const anonHeaders = () => ({
-  'Content-Type': 'application/json',
-  apikey: SUPA_ANON,
-  Authorization: `Bearer ${SUPA_ANON}`,
-});
+const adminHeaders = () => keyHeaders(SUPA_SERVICE, { 'Content-Type': 'application/json' });
+
+const anonHeaders = () => keyHeaders(SUPA_ANON, { 'Content-Type': 'application/json' });
 
 function toE164(localMobile) {
   if (!localMobile || typeof localMobile !== 'string') return null;
@@ -79,7 +80,7 @@ async function supaSelect(table, filter, order, rid) {
   for (const [k, v] of Object.entries(filter)) qs.set(k, String(v));
   if (order) qs.set('order', order);
   const res = await fetch(`${SUPA_URL}/rest/v1/${table}?${qs}`, {
-    headers: { apikey: SUPA_SERVICE, Authorization: `Bearer ${SUPA_SERVICE}` },
+    headers: keyHeaders(SUPA_SERVICE),
   });
   if (!res.ok) {
     const body = await res.text().catch(() => '');

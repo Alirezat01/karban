@@ -23,9 +23,17 @@ function hashCode(key) {
   return crypto.createHash('sha256').update(key).digest('hex');
 }
 
+/* کلیدهای جدید Supabase (sb_*) فقط روی هدر apikey پذیرفته می‌شوند؛ کلیدهای legacy
+   (JWT) مثل قبل روی هر دو هدر می‌روند. (سند مهاجرت کلیدها، دسامبر ۲۰۲۶) */
+function keyHeaders(key, extra = {}) {
+  const h = { apikey: key };
+  if (key && key.startsWith('eyJ')) h.Authorization = `Bearer ${key}`;
+  return { ...h, ...extra };
+}
+
 async function supaSelect(table, qs, headers = {}) {
   const res = await fetch(`${SUPA_URL}/rest/v1/${table}?${qs}`, {
-    headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, ...headers },
+    headers: { ...keyHeaders(SUPA_KEY), ...headers },
   });
   if (!res.ok) return [];
   const j = await res.json();

@@ -32,10 +32,18 @@ function safeParse(s) {
   try { return typeof s === 'string' ? JSON.parse(s) : s; } catch { return null; }
 }
 
+/* کلیدهای جدید Supabase (sb_*) فقط روی هدر apikey پذیرفته می‌شوند؛ کلیدهای legacy
+   (JWT) مثل قبل روی هر دو هدر می‌روند. (سند مهاجرت کلیدها، دسامبر ۲۰۲۶) */
+function keyHeaders(key, extra = {}) {
+  const h = { apikey: key };
+  if (key && key.startsWith('eyJ')) h.Authorization = `Bearer ${key}`;
+  return { ...h, ...extra };
+}
+
 async function srFetch(URL, SRK, path, method = 'GET', body = null) {
   const r = await fetch(`${URL}/${path}`, {
     method,
-    headers: { apikey: SRK, Authorization: `Bearer ${SRK}`, 'Content-Type': 'application/json' },
+    headers: keyHeaders(SRK, { 'Content-Type': 'application/json' }),
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await r.text();
