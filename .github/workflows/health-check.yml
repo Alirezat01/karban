@@ -10,7 +10,9 @@ name: health-check
 #   ۴) بررسی sitemap.xml
 #   ۵) بررسی robots.txt
 #   ۶) بررسی متاتگ‌های SEO
-#   ۷) گزارش خلاصه به تلگرام
+#   ۷) گزارش به تلگرام — فقط وقتی مشکل پیدا شده (گزارش هفتگیِ «همه‌چیز سالم»
+#      از دسامبر ۲۰۲۶ ارسال نمی‌شود؛ درخواست ادمین: پیام روتین نداریم، فقط
+#      انتشار محتوا یا مشکلات واقعی)
 #
 # تفاوت با acc-audit: این ورک‌فلو گسترده‌تره و همه چیز را بررسی می‌کنه،
 # نه فقط حسابداری را. گزارش فارسی ساده و خوانا برات می‌فرسته.
@@ -194,10 +196,10 @@ jobs:
           echo "═══ گزارش نهایی ═══"
           echo -e "$REPORT"
 
-          # ═══ ارسال به تلگرام ═══
-          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+          # ═══ ارسال به تلگرام — فقط در خطا (پیام روتین هفتگی حذف شد؛ درخواست ادمین) ═══
+          if [ "$HEALTH_FAIL" = "1" ] && [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
             echo ""
-            echo "📤 ارسال به تلگرام..."
+            echo "📤 مشکل پیدا شد — ارسال به تلگرام..."
             # تبدیل \n به newline واقعی
             PAYLOAD=$(echo -e "$REPORT" | python3 -c "import sys; print(sys.stdin.read())" 2>/dev/null || echo "$REPORT")
             curl -sf --max-time 10 -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" \
@@ -205,6 +207,8 @@ jobs:
               -d "$(python3 -c "import json; print(json.dumps({'chat_id': '$TELEGRAM_CHAT_ID', 'text': '''$PAYLOAD'''.strip(), 'parse_mode': 'HTML'}))" 2>/dev/null || echo '{}')" \
               > /dev/null 2>&1 || true
             echo "✅ ارسال شد"
+          elif [ "$HEALTH_FAIL" != "1" ]; then
+            echo "✅ همه‌چیز سالم — پیام روتین تلگرام ارسال نشد (فقط هنگام مشکل پیام می‌رود)"
           fi
 
           if [ "$HEALTH_FAIL" = "1" ]; then
