@@ -11,7 +11,11 @@
      • فراخوانندهٔ فاقد توکن معتبر: فقط گزارش کش‌شده (site_secrets.acc_audit_report)
        را می‌بیند — هرگز اجرای کامل با service_role راه نمی‌افتد
    ذخیره گزارش کامل: site_secrets.key = 'acc_audit_report'
-   اعلان: تلگرام ادمین با TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID (از env ورسل)
+   اعلان: ❌ تلگرام از این endpoint حذف شد (دسامبر ۲۰۲۶ — درخواست صریح ادمین):
+     کرون روزانهٔ ورسل هر شب بدون هیچ شرطی پیام «حسابرسی» می‌فرستاد و هر رانِ
+     POSTِ ورک‌فلوی گیت‌هاب هم یک پیام تکراری دوم تولید می‌کرد. اکنون اعلانِ
+     حسابرسی فقط از مسیر ورک‌فلوی acc-audit گیت‌هاب می‌آید که خودش dedup دارد
+     (فقط وقتی فهرست یافته‌ها نسبت به گزارش قبلی تغییر کرده باشد پیام می‌رود).
    نکته: موتور حسابرسی در lib-audit/audit-core.js است (خارج از api/ تا ورسل
    آن را در باندل تابع قرار دهد — پوشه‌های _دار داخل api/ از باندل حذف می‌شوند)
    ═════════════════════════════════════════════════════════════════════ */
@@ -65,39 +69,8 @@ async function writeSecret(URL, SRK, key, value) {
   return ins.status === 201;
 }
 
-async function sendTelegram(summary, findings) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return { skipped: true };
-  const d = new Date();
-  const date = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
-  const lines = [];
-  lines.push(`🧾 حسابرسی خودکار حسابداری کاربان — ${date}`);
-  lines.push(`✅ ${summary.pass} موفق | ❌ ${summary.fail} ناموفق`);
-  if (findings?.length) {
-    lines.push('');
-    lines.push('یافته‌ها:');
-    for (const f of findings.slice(0, 8)) {
-      const icon = f.severity === 'critical' ? '🔴' : f.severity === 'high' ? '🟠' : f.severity === 'medium' ? '🟡' : '🔵';
-      lines.push(`${icon} [${f.id}] ${String(f.title).slice(0, 90)}`);
-    }
-    if (findings.length > 8) lines.push(`… و ${findings.length - 8} یافته دیگر`);
-  } else {
-    lines.push('هیچ یافته بحرانی وجود ندارد 🎉');
-  }
-  lines.push('');
-  lines.push('📊 گزارش کامل: site_secrets.acc_audit_report');
-  try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text: lines.join('\n').slice(0, 3900) }),
-    });
-    return await r.json();
-  } catch (e) {
-    return { ok: false, error: String(e) };
-  }
-}
+/* تلگرام از این endpoint حذف شد — اعلان‌های حسابرسی فقط از ورک‌فلوی گیت‌هاب
+   (acc-audit.yml با dedup) ارسال می‌شوند. تاریخچهٔ تصمیم در هدر فایل. */
 
 export default async function handler(req, res) {
   /* کل هندلر در try/catch — هرگز صفحه «FUNCTION_INVOCATION_FAILED» نمی‌بینید */
@@ -187,14 +160,12 @@ export default async function handler(req, res) {
     const save1 = await writeSecret(SB_URL, SRK, KEY_REPORT, full);
     const save2 = await writeSecret(SB_URL, SRK, KEY_LAST, new Date().toISOString());
 
-    /* ── تلگرام ادمین ── */
-    const tg = await sendTelegram(full.summary, full.findings);
+    /* ── تلگرام حذف شد (پیام روزانهٔ تکراری) — گزارش فقط در site_secrets ذخیره می‌شود ── */
 
     const pub = publicReport(full);
     return json(res, 200, {
       ok: true, cached: false, authorized,
       saved_to_db: save1 && save2,
-      telegram: tg?.ok !== undefined ? (tg.ok ? 'sent' : 'failed') : 'skipped',
       summary: full.summary,
       report: pub,
       md: buildMd(pub),
