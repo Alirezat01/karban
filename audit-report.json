@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-15T07:19:57.362Z",
-  "duration_ms": 29738,
+  "generated_at": "2026-12-15T07:52:55.745Z",
+  "duration_ms": 44067,
   "summary": {
-    "pass": 56,
-    "fail": 1
+    "pass": 52,
+    "fail": 4
   },
   "schema_tables": [
     "acc_invoices",
@@ -61,7 +61,7 @@
       "title": "ساخت کاربر تاییدشده (admin)",
       "ok": true,
       "severity": "",
-      "detail": "karban.audit.mxodfecq@gmail.com"
+      "detail": "karban.audit.mxoelhq1@gmail.com"
     },
     {
       "id": "B2",
@@ -82,21 +82,21 @@
       "title": "acc_start_trial → ساخت کسب‌وکار آزمایشی",
       "ok": true,
       "severity": "",
-      "detail": "biz=6cf24a94-4f5e-4f05-8cbe-e1b44aca3ff1"
+      "detail": "biz=93c6b68c-a1fb-43f4-872b-e6f115074a49"
     },
     {
       "id": "B5",
       "title": "لایسنس آزمایشی ثبت شد (status=trial، ۱۴ روز)",
       "ok": true,
       "severity": "",
-      "detail": "{\"id\":\"b386107a-0dd6-4a0b-b871-5fed34cda928\",\"business_id\":\"6cf24a94-4f5e-4f05-8cbe-e1b44aca3ff1\",\"user_id\":\"c369db97-bd08-48c2-a449-ca8e23d57141\",\"email\":\"karban.audit.mxodfecq@gmail.com\",\"role\":\"owner\",\"status\":\"trial\",\"plan\":\"trial\",\"expires_at\":\""
+      "detail": "{\"id\":\"50efb23b-f74a-4d97-bc49-653708884e1f\",\"business_id\":\"93c6b68c-a1fb-43f4-872b-e6f115074a49\",\"user_id\":\"5a889bfb-acc9-4a88-8bb5-1e13099cd41b\",\"email\":\"karban.audit.mxoelhq1@gmail.com\",\"role\":\"owner\",\"status\":\"trial\",\"plan\":\"trial\",\"expires_at\":\""
     },
     {
       "id": "B6",
       "title": "ثبت طرف‌حساب حقوقی (بدون shenase_melli)",
       "ok": true,
       "severity": "",
-      "detail": "id=e7e4ddb4-8c28-4af3-be4e-3f6e51762914"
+      "detail": "id=3e636c83-b06a-4b50-bebc-dd6e57d80b59"
     },
     {
       "id": "B7",
@@ -117,21 +117,21 @@
       "title": "ثبت کالا با ردیابی موجودی",
       "ok": true,
       "severity": "",
-      "detail": "id=f729f7c6-324f-42b7-b8d2-3a6516389257"
+      "detail": "id=6c5b515f-9ba7-499e-89ce-c7b72466ee79"
     },
     {
       "id": "B10",
       "title": "ثبت خدمت (بدون موجودی)",
       "ok": true,
       "severity": "",
-      "detail": "id=19325c7a-5c7b-4759-920e-5204437e3c2b"
+      "detail": "id=cfd7bf63-f2b7-47fe-b83a-19b6b1106b91"
     },
     {
       "id": "B11",
       "title": "ثبت حساب بانکی",
       "ok": true,
       "severity": "",
-      "detail": "id=07271286-a864-46ab-95dc-3aace5d935a9 | SELECT کاربر: 1 ردیف"
+      "detail": "id=5258139e-0d7a-4f84-a664-d1da261e887b | SELECT کاربر: 1 ردیف"
     },
     {
       "id": "B12",
@@ -145,7 +145,7 @@
       "title": "ثبت فاکتور فروش رسمی (پیش‌نویس)",
       "ok": true,
       "severity": "",
-      "detail": "id=befa16c8-87c6-4de6-b4c1-c8ca33186134 total=2,310,000,000"
+      "detail": "id=45e681be-39bc-4ebe-8201-19678874b66f total=2,310,000,000"
     },
     {
       "id": "B14",
@@ -229,7 +229,7 @@
       "title": "ثبت کارمند",
       "ok": true,
       "severity": "",
-      "detail": "id=49c1c918-cc44-441c-92ab-4a65b05ff928"
+      "detail": "id=f6059cfb-8fce-4066-bda5-f3e1e941f06b"
     },
     {
       "id": "B26",
@@ -269,16 +269,9 @@
     {
       "id": "B31a",
       "title": "ثبت سربرگ سند دستی",
-      "ok": true,
+      "ok": false,
       "severity": "",
-      "detail": "id=d739710e-8999-47d7-9daf-355add39cf80"
-    },
-    {
-      "id": "B31b",
-      "title": "ثبت سطرهای بدهکار/بستانکار سند دوبل",
-      "ok": true,
-      "severity": "",
-      "detail": "۲ سطر"
+      "detail": "403 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT INSERT ON public.acc_journal TO authenticated;\",\"message\":\"permission denied for table acc_journal\"}"
     },
     {
       "id": "B32",
@@ -290,9 +283,9 @@
     {
       "id": "B33",
       "title": "قفل دوره مالی (جلوگیری از تغییر اسناد قطعی)",
-      "ok": true,
+      "ok": false,
       "severity": "",
-      "detail": "ok"
+      "detail": "403 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT INSERT ON public.acc_periods TO authenticated;\",\"message\":\"permission denied for table acc_periods\"}"
     },
     {
       "id": "B34",
@@ -306,7 +299,7 @@
       "title": "کوئری تراز آزمایشی (join داخلی)",
       "ok": true,
       "severity": "",
-      "detail": "rows=13"
+      "detail": "rows=11"
     },
     {
       "id": "B36",
@@ -430,9 +423,9 @@
     {
       "id": "B45",
       "title": "دوره مالی سالانه",
-      "ok": true,
+      "ok": false,
       "severity": "",
-      "detail": "ok"
+      "detail": "403 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT INSERT ON public.acc_fiscal_years TO authenticated;\",\"message\":\"permission deni"
     },
     {
       "id": "B46",
@@ -458,7 +451,7 @@
   ],
   "business_stats": {
     "count": 50,
-    "orphan_license": 44,
+    "orphan_license": 45,
     "trial_quota_full": 1
   },
   "cleanup": {
@@ -467,6 +460,6 @@
     "fail": 4
   },
   "test_context": {
-    "email": "karban.audit.mxodfecq@gmail.com"
+    "email": "karban.audit.mxoelhq1@gmail.com"
   }
 }
