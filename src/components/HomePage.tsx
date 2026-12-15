@@ -46,7 +46,7 @@ export default function HomePage() {
           <div className="kh-pillar-grid">
             {pillars.map(({ icon: Icon, title, text, href }, i) => (
               <a className="kh-pillar" href={href} key={title}>
-                <span className="kh-pillar-index">۰{i + ۱}</span>
+                <span className="kh-pillar-index">۰{i + 1}</span>
                 <span className="kh-pillar-icon"><Icon size={25} strokeWidth={1.5} /></span>
                 <h3>{title}</h3><p>{text}</p>
                 <span className="kh-pillar-link">ورود به بخش <ArrowLeft size={15} /></span>
