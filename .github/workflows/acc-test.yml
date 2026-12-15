@@ -2,6 +2,12 @@ name: acc-test
 # سوئیت زندهٔ حسابداری کاربان — اجرا از روی رانر GitHub (IP متفاوت و تمیز)
 # پیش‌نیاز: ۴ راز مخزن — ACC_TEST_USER_1 / ACC_TEST_PASS_1 / ACC_TEST_USER_2 / ACC_TEST_PASS_2
 #   (دو کاربر ساخته‌شده در Dashboard → Authentication → Add user با تیک Auto Confirm)
+#   اگر این ۴ راز تنظیم نباشند، هَرنِس خودش کاربر تستی تازه می‌سازد (signup) —
+#   این مسیر فقط وقتی کار می‌کند که ایمیل تأییدی پروژه اجبار نباشد.
+# نکتهٔ env (رفع قرمزی از ۹ دسامبر): هَرنِس روی SUPABASE_URL و SUPABASE_ANON_KEY
+#   fail-fast دارد و قبلاً پاس نمی‌شدند. الان با fallback عمومی ست می‌شوند
+#   (کلید anon طبق طراحی Supabase عمومی است — همان fallback باندل فرانت،
+#   src/lib/supabase.ts) و اگر secret تنظیم شده باشد همان مقدم می‌شود.
 # اجرا: Actions → acc-test → Run workflow
 on:
   workflow_dispatch:
@@ -40,6 +46,11 @@ jobs:
           ACC_TEST_PASS_2: ${{ secrets.ACC_TEST_PASS_2 }}
           # برای تمدید لایسنس آزمایشی کسب‌وکارهای تست پیش از اجرا (اختیاری در هَرنِس)
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # ← رفع قرمزی ۹ دسامبر: هَرنِس بدون این دو با پیام روشن fail-fast می‌کرد
+          #   (tests/acc/_harness.mjs خط ۱۴). secret اگر تنظیم باشد مقدم است؛ وگرنه
+          #   fallback عمومی (همان که در باندل فرانت هست) استفاده می‌شود.
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://rocjeanizzhfvhnuhnms.supabase.co' }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvY2plYW5penpoZnZobnVobm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDQwMDcsImV4cCI6MjEwMjAyMDAwN30.Br3brGTpjWnI7ilghPka_DyYUQU7e9eYIPv88Ehqy6g' }}
         run: |
           mkdir -p tests/acc/out
           # کد خروج واقعی سوئیت باید حفظ شود — قبلاً در لولهٔ tee گم می‌شد و کار همیشه سبز می‌ماند

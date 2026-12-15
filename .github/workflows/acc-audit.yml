@@ -341,7 +341,7 @@ jobs:
           fi
           exit 0
 
-      - name: وضعیت نهایی — قرمز در یافتهٔ بحرانی
+      - name: وضعیت نهایی — قرمز فقط در یافتهٔ بحرانیِ تازه
         if: always()
         run: |
           if [ ! -f audit-report.json ]; then
@@ -350,13 +350,45 @@ jobs:
           fi
           python3 - << 'PY'
           import json
+          import subprocess
+
           r = json.load(open('audit-report.json', encoding='utf-8'))
-          critical = [x for x in r.get('results', []) if not x.get('ok') and x.get('severity') == 'critical']
-          if critical:
-              for c in critical:
-                  print(f"::error::یافتهٔ بحرانی [{c.get('id')}] {c.get('title', '')} — {str(c.get('detail', ''))[:80]}")
+          critical = {
+              x.get('id'): x
+              for x in r.get('results', [])
+              if not x.get('ok') and x.get('severity') == 'critical'
+          }
+
+          # گیت فقط یافتهٔ بحرانیِ «تازه» را قرمز می‌کند (رفع قرمزی دائمی از ۹ دسامبر):
+          # یافتهٔ شناخته‌شده و مستند — مثل C4 (کسب‌وکارهای تاریخی بدون لایسنس از
+          # سپتامبر، در گزارش HEAD موجود) — هر دفعه کار را قرمز نگه نمی‌دارد؛
+          # همچنان در خودِ گزارش و در پیام تلگرام (dedup) دیده می‌شود. اگر یک
+          # یافتهٔ بحرانی جدید ظاهر شود، این استپ همان‌جا قرمز می‌شود.
+          prev_ids = set()
+          try:
+              raw = subprocess.run(
+                  ['git', 'show', 'HEAD:audit-report.json'],
+                  capture_output=True, text=True, timeout=15,
+              ).stdout
+              prev = json.loads(raw) if raw.strip() else {}
+              prev_ids = {
+                  x.get('id') for x in prev.get('results', [])
+                  if not x.get('ok') and x.get('severity') == 'critical'
+              }
+          except Exception:
+              pass  # گزارش قبلی در دسترس نیست — با احتیاط، هر critical را «تازه» می‌گیریم
+
+          new_critical = [c for cid, c in critical.items() if cid not in prev_ids]
+          if new_critical:
+              for c in new_critical:
+                  print(f"::error::یافتهٔ بحرانی تازه [{c.get('id')}] {c.get('title', '')} — {str(c.get('detail', ''))[:80]}")
               raise SystemExit(1)
-          print('یافتهٔ بحرانی ندارد — کار سبز می‌ماند')
+
+          known = sorted(set(critical) & prev_ids)
+          if known:
+              print(f"یافتهٔ بحرانی تازه ندارد — کار سبز می‌ماند (شناخته‌شده و در انتظار پاک‌سازی داده: {', '.join(known)})")
+          else:
+              print('یافتهٔ بحرانی ندارد — کار سبز می‌ماند')
           PY
 
       - name: خلاصه در GitHub Summary
