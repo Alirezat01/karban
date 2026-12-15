@@ -16,6 +16,8 @@
 | ۹ | `M200000_acc_restore_purge_resilience.sql` | restore idempotent + دریچهٔ گارد فاکتور + بذر مجدد مراکز هزینه + تریگر sync |
 | ۱۰ | `M210000_acc_bank_sheba.sql` | ستون sheba حساب‌ها + قید IR+۲۴ رقم |
 
+مایگریشن‌های بعدی (`M220000` تا `M340000`) هم به همان ترتیب و با همان قواعد اجرا می‌شوند. آخرین فایل: `M340000_drop_orphan_businesses_view.sql` — حذف view ناامن `acc_orphan_businesses` که با JOIN روی auth.users و GRANT به authenticated، ایمیل مالکان را لو می‌داد (رفع هشدار Critical امنیتی Supabase: `auth_users_exposed`).
+
 ## نکته‌های اجرا
 
 - اجرا فقط با نقش **owner** پروژهٔ سوپابیس (SQL Editor).
