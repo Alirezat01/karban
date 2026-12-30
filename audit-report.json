@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-26T09:28:38.377Z",
-  "duration_ms": 26533,
+  "generated_at": "2026-12-30T10:21:19.710Z",
+  "duration_ms": 33906,
   "summary": {
     "pass": 52,
     "fail": 4
@@ -61,7 +61,7 @@
       "title": "ساخت کاربر تاییدشده (admin)",
       "ok": true,
       "severity": "",
-      "detail": "karban.audit.my47vbxv@gmail.com"
+      "detail": "karban.audit.my9zica1@gmail.com"
     },
     {
       "id": "B2",
@@ -82,21 +82,21 @@
       "title": "acc_start_trial → ساخت کسب‌وکار آزمایشی",
       "ok": true,
       "severity": "",
-      "detail": "biz=311d6bdd-2935-4ff5-86a8-e530e3769e0f"
+      "detail": "biz=49a56e5d-7eb9-404a-b7f1-1fcd43f356e0"
     },
     {
       "id": "B5",
       "title": "لایسنس آزمایشی ثبت شد (status=trial، ۱۴ روز)",
       "ok": true,
       "severity": "",
-      "detail": "{\"id\":\"ad33869c-93e6-46fa-945e-03ea854cabdb\",\"business_id\":\"311d6bdd-2935-4ff5-86a8-e530e3769e0f\",\"user_id\":\"c919ef7d-153d-449c-a744-586574e02869\",\"email\":\"karban.audit.my47vbxv@gmail.com\",\"role\":\"owner\",\"status\":\"trial\",\"plan\":\"trial\",\"expires_at\":\""
+      "detail": "{\"id\":\"56115060-7170-483f-95c7-191e36830070\",\"business_id\":\"49a56e5d-7eb9-404a-b7f1-1fcd43f356e0\",\"user_id\":\"591fe878-eabd-483b-aa21-341286e3c74b\",\"email\":\"karban.audit.my9zica1@gmail.com\",\"role\":\"owner\",\"status\":\"trial\",\"plan\":\"trial\",\"expires_at\":\""
     },
     {
       "id": "B6",
       "title": "ثبت طرف‌حساب حقوقی (بدون shenase_melli)",
       "ok": true,
       "severity": "",
-      "detail": "id=c425bf3a-cdb0-4e74-8a67-e8f73fb3ac89"
+      "detail": "id=83bb3e9a-af83-4543-8537-7cc062d7afca"
     },
     {
       "id": "B7",
@@ -117,21 +117,21 @@
       "title": "ثبت کالا با ردیابی موجودی",
       "ok": true,
       "severity": "",
-      "detail": "id=617daab9-db1b-492a-9bab-b086b94626a6"
+      "detail": "id=41f1e5c8-e542-4fd7-a214-a7762743ac5a"
     },
     {
       "id": "B10",
       "title": "ثبت خدمت (بدون موجودی)",
       "ok": true,
       "severity": "",
-      "detail": "id=326a6f54-2ecb-4d5f-8abe-e1cdbc46ff83"
+      "detail": "id=513ef827-fabc-4166-91af-67064c5db3ab"
     },
     {
       "id": "B11",
       "title": "ثبت حساب بانکی",
       "ok": true,
       "severity": "",
-      "detail": "id=26540a8a-0308-4c0c-87ec-cbd98f87e8cd | SELECT کاربر: 1 ردیف"
+      "detail": "id=083d5e94-14b3-42c7-b055-1972c9779010 | SELECT کاربر: 1 ردیف"
     },
     {
       "id": "B12",
@@ -145,7 +145,7 @@
       "title": "ثبت فاکتور فروش رسمی (پیش‌نویس)",
       "ok": true,
       "severity": "",
-      "detail": "id=c94776a5-f277-4cc2-9764-08fb027de153 total=2,310,000,000"
+      "detail": "id=87e92844-b741-4219-9f99-75512f7dfe6b total=2,310,000,000"
     },
     {
       "id": "B14",
@@ -229,7 +229,7 @@
       "title": "ثبت کارمند",
       "ok": true,
       "severity": "",
-      "detail": "id=c8e0cfd4-0cd0-4544-9777-ea3788d85d24"
+      "detail": "id=1c151b12-e028-4cc6-a5f4-10a9add5c98b"
     },
     {
       "id": "B26",
@@ -460,6 +460,6 @@
     "fail": 4
   },
   "test_context": {
-    "email": "karban.audit.my47vbxv@gmail.com"
+    "email": "karban.audit.my9zica1@gmail.com"
   }
 }
